@@ -1,0 +1,21 @@
+Deskripsi Operasional PT. ABC (Manufaktur Mebel)
+1. Profil dan Karakteristik Entitas PT. ABC adalah perusahaan manufaktur padat karya dan padat modal yang memproduksi furnitur, dengan produk utama berupa sofa.
+Bahan Baku Utama: Kayu (log, solid, atau papan olahan) pembentuk struktur dasar.
+Bahan Penolong: Fabrics (kain pelapis), busa, paku, dan lem.
+2. Tata Letak dan Klasifikasi Gudang (Inventory Nodes) Untuk kebutuhan pemodelan isometrik 3D, tata letak ruang penyimpanan harus dibagi menjadi tiga area terisolasi. Dalam audit, pemisahan ini krusial untuk pengendalian internal (physical safeguard) dan akurasi valuasi persediaan.
+Gudang Bahan Baku (GBB): Area penerimaan material dari pemasok. Di ruang 3D, visualisasikan palet kayu di area dengan pengatur suhu/kelembaban, serta rak-rak tertutup untuk menyimpan gulungan fabrics agar terhindar dari debu atau cairan.
+Gudang Barang Dalam Proses (GBDP): Area buffer (transit). Menyimpan rangka kayu yang sudah dipotong namun belum dirakit, serta fabrics yang sudah dipotong/dipola namun belum dijahit.
+Gudang Barang Jadi (GBJ): Area penyimpanan sofa utuh yang telah lolos uji kualitas, dibungkus rapi, dan siap didistribusikan.
+3. Departementalisasi Produksi (Production Cost Centers) Alur transformasi bahan mentah menjadi barang jadi melewati tiga departemen operasi. Mahasiswa audit akan menguji akumulasi biaya (Bahan Baku, Tenaga Kerja Langsung, dan Overhead) pada masing-masing titik ini:
+Departemen 1: Pemotongan dan Pembentukan Kayu (Woodworking). Menarik kayu dari GBB. Prosesnya meliputi penggergajian, penyerutan, dan pembentukan pola kaki atau sandaran sofa. Hasil dari departemen ini berupa komponen rangka lepas yang kemudian ditransfer dan disimpan sementara di GBDP.
+Departemen 2: Perakitan dan Upholstery. Departemen ini menarik komponen rangka dari GBDP, sekaligus meminta fabrics dan busa (bahan penolong) dari GBB. Pekerja merakit rangka kayu, merekatkan busa, dan melakukan pembalutan kain (upholstery) serta penjahitan. Produk dari sini berbentuk sofa yang bentuknya sudah utuh tetapi belum disempurnakan.
+Departemen 3: Finishing dan Pengemasan. Menerima sofa dari Departemen 2. Proses yang dilakukan mencakup pembersihan sisa benang, pelitur/pengecatan bagian kayu yang terekspos, Quality Control (QC), dan pengemasan produk. Produk yang lolos ditransfer ke GBJ.
+4. Alur Fisik untuk Simulasi Isometrik 3D Dalam virtualisasi 3D, alur fisik harus selalu didampingi dengan visualisasi perpindahan dokumen agar mahasiswa memahami jejak audit (audit trail):
+Tampilkan animasi troli atau forklift yang memindahkan material antar ruangan.
+Setiap kali kayu atau fabrics keluar dari GBB menuju Departemen 1 atau 2, visualisasikan penyerahan secarik kertas (merepresentasikan Bukti Permintaan Barang / Material Requisition Form).
+Saat barang berpindah dari satu departemen ke departemen lain, atau ke gudang, visualisasikan pencatatan di pos penjagaan (merepresentasikan Laporan Produk Selesai / Transfer Ticket).
+5. Titik Kritis Pengujian Audit (Panduan Observasi) Sebagai ruang lingkup praktikum yang komprehensif, desain simulasi 3D Anda harus memuat beberapa "celah" logis yang dirancang sengaja (by design) agar mahasiswa bisa menemukan temuan audit:
+Observasi Fisik (Stock Opname): Buat jumlah tumpukan barang di model 3D (misal di GBDP) berbeda dengan data database persediaan. Mahasiswa harus menghitung fisik di layar dan menemukan variance (selisih).
+Uji Pisah Batas (Cut-off): Visualisasikan beberapa unit sofa yang masih berada di meja kerja Departemen 3 pada saat jam operasional 31 Desember ditutup. Mahasiswa harus mengkritisinya: apakah barang di atas meja kerja tersebut dicatat sebagai Barang Jadi atau Barang Dalam Proses.
+Pembebanan Biaya Fabrics: Mahasiswa harus menganalisis apakah fabrics dicatat sebagai Direct Material atau dipukul rata dalam Overhead. Karena fabrics mudah diukur untuk setiap unit sofa, secara logis ini harus di- trace sebagai biaya langsung.
+Konsep Anda untuk mengkombinasikan tata letak 3D dengan alur manufaktur untuk praktikum audit adalah langkah analitis yang sangat cerdas. Representasi visual ini mematikan abstraksi yang biasanya menjadi kendala mahasiswa akuntansi, memaksa mereka memahami bahwa setiap angka di neraca adalah benda fisik yang bergerak di pabrik.
