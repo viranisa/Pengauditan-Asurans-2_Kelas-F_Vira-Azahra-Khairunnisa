@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Audit Interaktif - PT Cahaya Makmur Distribusi</title>
+  <style>
+    :root {
+      --bg-base: #090d13;
+      --card-bg: #111722;
+      --card-border: #232f3e;
+      --panel-bg: #182232;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+      --text-dim: #484f58;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #f85149;
+      --accent-green: #34d399;
+      --font-mono: "SF Mono", "Fira Code", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .rig-container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Card Header Frame */
+    .rig-header {
+      padding: 14px 20px;
+      background: #0d131c;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+    .rig-header .fig-tag {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+    .rig-header .spec-tag {
+      color: var(--text-muted);
+    }
+
+    /* Main Stage */
+    .rig-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #182436 0%, #0d141f 85%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+    svg.isometric-rig {
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+    }
+
+    /* Controls & Readouts Footer */
+    .rig-console {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      border-top: 1px solid var(--card-border);
+      background: #0d121a;
+    }
+
+    .controls-panel {
+      padding: 20px;
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-title {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-step {
+      background: var(--panel-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .btn-step:hover {
+      background: #223046;
+      border-color: var(--accent-cyan);
+    }
+    .btn-step.active {
+      background: #1c3553;
+      border-color: var(--accent-cyan);
+      color: #fff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: #1f2c3f;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+
+    .telemetry-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .tele-cell {
+      background: #121924;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border-left: 3px solid var(--accent-cyan);
+    }
+    .tele-cell.danger { border-left-color: var(--accent-red); }
+    .tele-cell.warning { border-left-color: var(--accent-amber); }
+    .tele-cell.success { border-left-color: var(--accent-green); }
+
+    .tele-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .tele-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .tele-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rig-footer-bar {
+      padding: 10px 20px;
+      background: #090e15;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .blink { animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  </style>
+</head>
+<body>
+
+<div class="rig-container">
+  <!-- Card Engineering Header -->
+  <div class="rig-header">
+    <div><span class="fig-tag">FIG 01.</span> PT CMD / RIG DIAGNOSTIK & VERIFIKASI AUDIT SIKLUS PENJUALAN</div>
+    <div class="spec-tag">REF: SA 320 / PSAK 72 / COSO | FISCAL YEAR 2025</div>
+  </div>
+
+  <!-- Isometric Interactive SVG Stage -->
+  <div class="rig-stage">
+    <svg class="isometric-rig" viewBox="0 0 900 480" xmlns="[suspicious link removed]">
+      <defs>
+        <!-- Gradients for 4-tone mechanical shading -->
+        <linearGradient id="baseplateTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#243042" />
+          <stop offset="100%" stop-color="#161f2c" />
+        </linearGradient>
+        <linearGradient id="baseplateFront" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#182230" />
+          <stop offset="100%" stop-color="#0e141d" />
+        </linearGradient>
+        <linearGradient id="baseplateSide" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#111822" />
+          <stop offset="100%" stop-color="#090d14" />
+        </linearGradient>
+        <linearGradient id="metalRail" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#8ba2be" />
+          <stop offset="50%" stop-color="#cbd5e1" />
+          <stop offset="100%" stop-color="#475569" />
+        </linearGradient>
+        <linearGradient id="brassCylinder" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a" />
+          <stop offset="50%" stop-color="#d97706" />
+          <stop offset="100%" stop-color="#78350f" />
+        </linearGradient>
+      </defs>
+
+      <!-- GROUND PLANE / SHADOW -->
+      <polygon points="120,290 450,130 780,290 450,450" fill="#070b10" opacity="0.8" />
+
+      <!-- RIG HEAVY BASEPLATE -->
+      <!-- Rubber Feet -->
+      <ellipse cx="200" cy="330" rx="14" ry="7" fill="#000" opacity="0.6"/>
+      <ellipse cx="700" cy="330" rx="14" ry="7" fill="#000" opacity="0.6"/>
+      <ellipse cx="450" cy="440" rx="16" ry="8" fill="#000" opacity="0.7"/>
+
+      <!-- Baseplate Isometric Block (450x260, h=30) -->
+      <!-- Front Left Face -->
+      <polygon points="170,300 450,430 450,455 170,325" fill="url(#baseplateFront)" stroke="#2b3b52" stroke-width="1" />
+      <!-- Front Right Face -->
+      <polygon points="450,430 730,300 730,325 450,455" fill="url(#baseplateSide)" stroke="#1a2533" stroke-width="1" />
+      <!-- Top Working Surface -->
+      <polygon points="450,170 730,300 450,430 170,300" fill="url(#baseplateTop)" stroke="#3b4d66" stroke-width="1.5" />
+
+      <!-- Surface Ticks & Calibration Rulers -->
+      <g stroke="#3b4d66" stroke-width="1" opacity="0.7">
+        <line x1="210" y1="285" x2="218" y2="289" />
+        <line x1="230" y1="295" x2="238" y2="299" />
+        <line x1="250" y1="305" x2="258" y2="309" />
+        <line x1="270" y1="315" x2="278" y2="319" />
+        <line x1="290" y1="325" x2="298" y2="329" />
+        <line x1="310" y1="335" x2="318" y2="339" />
+        <line x1="330" y1="345" x2="338" y2="349" />
+      </g>
+
+      <!-- Corner Hex Fasteners -->
+      <circle cx="200" cy="300" r="3.5" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="700" cy="300" r="3.5" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="450" cy="420" r="3.5" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="450" cy="180" r="3.5" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+
+      <!-- DUAL GUIDE RAILS (Precision Steel Rods) -->
+      <!-- Rail 1 (Left) -->
+      <polygon points="260,265 520,385 520,381 260,261" fill="url(#metalRail)" />
+      <!-- Rail 2 (Right) -->
+      <polygon points="380,210 640,330 640,326 380,206" fill="url(#metalRail)" />
+
+      <!-- TEST NODES ALONG TRANSACTION PIPELINE -->
+      <!-- Node 1: F-903 (Fiktif) -->
+      <g id="node-f903" transform="translate(300, 245)">
+        <polygon points="0,0 24,-11 48,0 24,11" fill="#1e293b" stroke="#475569" stroke-width="1" />
+        <circle cx="24" cy="0" r="4" fill="#f85149" />
+        <text x="24" y="-8" fill="#f85149" font-size="9" font-family="monospace" text-anchor="middle">F-903</text>
+      </g>
+
+      <!-- Node 2: F-904 (Overbill) -->
+      <g id="node-f904" transform="translate(360, 273)">
+        <polygon points="0,0 24,-11 48,0 24,11" fill="#1e293b" stroke="#475569" stroke-width="1" />
+        <circle cx="24" cy="0" r="4" fill="#fbbf24" />
+        <text x="24" y="-8" fill="#fbbf24" font-size="9" font-family="monospace" text-anchor="middle">F-904</text>
+      </g>
+
+      <!-- Node 3: F-905 (Cutoff) -->
+      <g id="node-f905" transform="translate(420, 301)">
+        <polygon points="0,0 24,-11 48,0 24,11" fill="#1e293b" stroke="#475569" stroke-width="1" />
+        <circle cx="24" cy="0" r="4" fill="#f85149" />
+        <text x="24" y="-8" fill="#f85149" font-size="9" font-family="monospace" text-anchor="middle">F-905</text>
+      </g>
+
+      <!-- Node 4: Giro TU (Holding Books) -->
+      <g id="node-giro" transform="translate(480, 329)">
+        <polygon points="0,0 24,-11 48,0 24,11" fill="#1e293b" stroke="#475569" stroke-width="1" />
+        <circle cx="24" cy="0" r="4" fill="#38bdf8" />
+        <text x="24" y="-8" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">GIRO</text>
+      </g>
+
+      <!-- Node 5: Retur/Pailit -->
+      <g id="node-retur" transform="translate(540, 357)">
+        <polygon points="0,0 24,-11 48,0 24,11" fill="#1e293b" stroke="#475569" stroke-width="1" />
+        <circle cx="24" cy="0" r="4" fill="#a855f7" />
+        <text x="24" y="-8" fill="#a855f7" font-size="9" font-family="monospace" text-anchor="middle">PAILIT</text>
+      </g>
+
+      <!-- MOVING CARRIAGE & AUDIT SCANNER PROBE (Dynamic Translation) -->
+      <g id="carriageGroup" transform="translate(0, 0)">
+        <!-- Bushings and Base Block -->
+        <polygon points="280,240 340,268 310,282 250,254" fill="#334155" stroke="#475569" stroke-width="1" />
+        <polygon points="250,254 310,282 310,296 250,268" fill="#1e293b" />
+        <polygon points="310,282 340,268 340,282 310,296" fill="#0f172a" />
+
+        <!-- Vertical Upright Column -->
+        <polygon points="290,250 306,250 306,170 290,170" fill="url(#metalRail)" stroke="#475569" />
+
+        <!-- Optical Scan Probe Beam (Active Projection) -->
+        <polygon points="295,250 301,250 308,320 288,320" fill="url(#brassCylinder)" opacity="0.4" id="laserBeam" />
+        <circle cx="298" cy="320" r="6" fill="#38bdf8" opacity="0.8" />
+      </g>
+
+      <!-- PRECISION DIAL INDICATOR (SA 320 AUDIT GAUGE) -->
+      <g transform="translate(620, 110)">
+        <!-- Upright Mounting Stanchion -->
+        <rect x="52" y="110" width="8" height="75" fill="#475569" />
+        <polygon points="46,185 66,185 76,200 36,200" fill="#334155" />
+
+        <!-- Gauge Housing Bezel -->
+        <circle cx="56" cy="56" r="54" fill="#0f172a" stroke="#475569" stroke-width="3" />
+        <circle cx="56" cy="56" r="49" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <!-- Gauge Face / Scale -->
+        <circle cx="56" cy="56" r="44" fill="#090d14" />
+
+        <!-- Dial Ticks -->
+        <g stroke="#64748b" stroke-width="1.5" opacity="0.8">
+          <line x1="56" y1="16" x2="56" y2="22" stroke="#34d399" stroke-width="2"/> <!-- 0 / Safe -->
+          <line x1="84" y1="28" x2="80" y2="33" />
+          <line x1="96" y1="56" x2="90" y2="56" stroke="#fbbf24" stroke-width="2"/> <!-- TE 166.5M -->
+          <line x1="84" y1="84" x2="80" y2="79" stroke="#f85149" stroke-width="2"/> <!-- PM 277.5M -->
+          <line x1="56" y1="96" x2="56" y2="90" stroke="#f85149" stroke-width="2.5"/> <!-- Materialitas Ekstrem -->
+          <line x1="28" y1="84" x2="32" y2="79" />
+          <line x1="16" y1="56" x2="22" y2="56" />
+          <line x1="28" y1="28" x2="32" y2="33" />
+        </g>
+
+        <!-- Dial Labels -->
+        <text x="56" y="38" fill="#34d399" font-size="7" font-family="monospace" text-anchor="middle">TE: 166M</text>
+        <text x="56" y="80" fill="#f85149" font-size="7" font-family="monospace" text-anchor="middle">PM: 277M</text>
+        <text x="56" y="66" fill="#8b949e" font-size="8" font-family="monospace" text-anchor="middle" font-weight="bold">MISSTATEMENT</text>
+
+        <!-- Rotating Dial Needle -->
+        <g id="dialNeedle" transform="rotate(-120 56 56)">
+          <polygon points="54,56 58,56 56,18" fill="#f85149" />
+          <circle cx="56" cy="56" r="4" fill="#cbd5e1" />
+        </g>
+      </g>
+
+      <!-- STATUS ANNUNCIATOR LAMP (COSO CONTROL STATE) -->
+      <g transform="translate(180, 180)">
+        <rect x="0" y="0" width="90" height="26" rx="3" fill="#121824" stroke="#2a384c" />
+        <circle id="statusLight" cx="14" cy="13" r="5" fill="#f85149" />
+        <text id="statusText" x="26" y="16" fill="#f85149" font-size="8" font-family="monospace" font-weight="bold">MAT. WEAKNESS</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Interactive Controls & Live Telemetry -->
+  <div class="rig-console">
+    <!-- Controls Sub-panel -->
+    <div class="controls-panel">
+      <div class="panel-title">
+        <span>SELEKTOR TRANSAKSI SIKLUS PENJUALAN</span>
+        <span class="blink">● READY</span>
+      </div>
+
+      <div class="button-grid">
+        <button class="btn-step active" onclick="setAuditState(0)">ALL (PRE-AUDIT)</button>
+        <button class="btn-step" onclick="setAuditState(1)">1. F-903 FIKTIF</button>
+        <button class="btn-step" onclick="setAuditState(2)">2. F-904 OVERBILL</button>
+        <button class="btn-step" onclick="setAuditState(3)">3. F-905 CUTOFF</button>
+        <button class="btn-step" onclick="setAuditState(4)">4. GIRO LAPPING</button>
+        <button class="btn-step" onclick="setAuditState(5)">5. AUDITED (FINAL)</button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span style="color:var(--text-muted)">PROBE TRAVERSAL:</span>
+          <span id="sliderPosText" style="color:var(--accent-cyan)">STEP 0 / 5</span>
+        </div>
+        <input type="range" id="auditSlider" min="0" max="5" value="0" step="1" oninput="setAuditState(parseInt(this.value))">
+      </div>
+
+      <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+        <strong id="findingTitle" style="color:var(--accent-cyan); display:block; margin-bottom:4px;">KONDISI AWAL PRE-AUDIT</strong>
+        <span id="findingDesc">Laporan keuangan belum disesuaikan. Saldo piutang bruto mencatat Rp 2,85 Miliar dan Penjualan Rp 8,5 Miliar dengan risiko salah saji material.</span>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Readout Sub-panel -->
+    <div class="telemetry-panel">
+      <div class="panel-title">
+        <span>PEMBACAAN TELEMETRI KEUANGAN (SA 320)</span>
+        <span id="telemetryStatus" style="color:var(--accent-red)">CRITICAL MATERIAL</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-cell danger" id="cellSales">
+          <div class="tele-label">Penjualan Usaha (Gross)</div>
+          <div class="tele-val" id="valSales">Rp 8.500.000.000</div>
+          <div class="tele-sub" id="subSales">Overstated: -Rp 784.000.000</div>
+        </div>
+
+        <div class="tele-cell danger" id="cellAR">
+          <div class="tele-label">Piutang Usaha (Gross)</div>
+          <div class="tele-val" id="valAR">Rp 2.850.000.000</div>
+          <div class="tele-sub" id="subAR">Koreksi: -Rp 1.369.000.000</div>
+        </div>
+
+        <div class="tele-cell warning" id="cellProfit">
+          <div class="tele-label">Laba Bersih Tahun Berjalan</div>
+          <div class="tele-val" id="valProfit">Rp 1.550.000.000</div>
+          <div class="tele-sub" id="subProfit">Erosi Laba: -68,03%</div>
+        </div>
+
+        <div class="tele-cell danger" id="cellMisstatement">
+          <div class="tele-label">Akumulasi Salah Saji (P/L)</div>
+          <div class="tele-val" id="valMisstatement">Rp 784.000.000</div>
+          <div class="tele-sub">Ambang Batas PM: Rp 277.500.000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engineering Footnote -->
+  <div class="rig-footer-bar">
+    <div>KAP REKSO, TANUBRATA & REKAN — KERTAS KERJA B.100</div>
+    <div>STATUS: MATERIAL DEFICIENCY DETECTED | REK. OPINI: ADVERSE JIKA DITOLAK</div>
+  </div>
+</div>
+
+<script>
+  // Domain Model Data (Grounded in KKP B.100 & Financial Ledgers)
+  const auditStages = [
+    {
+      step: 0,
+      title: "KONDISI AWAL PRE-AUDIT (BELUM DISESUAIKAN)",
+      desc: "Laporan keuangan belum disesuaikan. Saldo piutang kotor tercatat Rp 2,85 Miliar dan penjualan Rp 8,5 Miliar. Ditemukan akumulasi salah saji penjualan Rp 784 Juta (jauh melampaui PM Rp 277,5 Juta).",
+      carriageX: 0,
+      carriageY: 0,
+      needleDeg: 95, // Jauh melampaui PM
+      sales: "Rp 8.500.000.000",
+      subSales: "Overstated: Rp 784.000.000",
+      ar: "Rp 2.850.000.000",
+      subAR: "Koreksi Potensial: Rp 1.369.000.000",
+      profit: "Rp 1.550.000.000",
+      subProfit: "Belum disesuaikan",
+      misstatement: "Rp 784.000.000",
+      severity: "CRITICAL",
+      opinion: "OPINI TIDAK WAJAR (ADVERSE)"
+    },
+    {
+      step: 1,
+      title: "PROBE 1: FAKTUR F-903 (PENJUALAN FIKTIF)",
+      desc: "Vouching ke Surat Jalan tidak menemukan Bill of Lading fisik untuk PT Sinar Utama. Melanggar asersi KETERJADIAN (Occurrence). Koreksi AJE 1: Eliminasi piutang dan penjualan Rp 450 Juta.",
+      carriageX: 40,
+      carriageY: 18,
+      needleDeg: 55,
+      sales: "Rp 8.050.000.000",
+      subSales: "Koreksi F-903: -Rp 450.000.000",
+      ar: "Rp 2.400.000.000",
+      subAR: "Eliminasi fiktif",
+      profit: "Rp 1.100.000.000",
+      subProfit: "Laba terkoreksi Rp 450 Jt",
+      misstatement: "Rp 450.000.000",
+      severity: "CRITICAL",
+      opinion: "MELAMPAUI PM (Rp 277,5M)"
+    },
+    {
+      step: 2,
+      title: "PROBE 2: FAKTUR F-904 (KELEBIHAN TAGIH / OVERBILLING)",
+      desc: "Kuantitas pada invoice (100 unit) melebihi Surat Jalan fisik (80 unit). Melanggar asersi KEAKURATAN (Accuracy). Koreksi AJE 2: Pengurangan penjualan dan piutang Toko Sinar Harapan Rp 24 Juta.",
+      carriageX: 100,
+      carriageY: 46,
+      needleDeg: -30,
+      sales: "Rp 8.026.000.000",
+      subSales: "Koreksi F-904: -Rp 24.000.000",
+      ar: "Rp 2.376.000.000",
+      subAR: "Koreksi selisih 20 unit",
+      profit: "Rp 1.076.000.000",
+      subProfit: "Laba terkoreksi Rp 24 Jt",
+      misstatement: "Rp 24.000.000",
+      severity: "WARNING",
+      opinion: "DI BAWAH TE (Rp 166,5M)"
+    },
+    {
+      step: 3,
+      title: "PROBE 3: FAKTUR F-905 (CUTOFF PREMATUR)",
+      desc: "Barang baru diserahkan ke kurir 3 Januari 2026 tetapi dibukukan 31 Des 2025. Melanggar asersi PISAH BATAS (Cutoff). Koreksi AJE 3a/b: Membalik penjualan Rp 310 Jt dan memulihkan persediaan gudang Rp 217 Jt.",
+      carriageX: 160,
+      carriageY: 74,
+      needleDeg: 40,
+      sales: "Rp 7.716.000.000",
+      subSales: "Koreksi F-905: -Rp 310.000.000",
+      ar: "Rp 2.066.000.000",
+      subAR: "Piutang dieliminasi",
+      profit: "Rp 983.000.000",
+      subProfit: "Dampak bersih: -Rp 93 Jt",
+      misstatement: "Rp 310.000.000",
+      severity: "CRITICAL",
+      opinion: "MELAMPAUI PM (Rp 277,5M)"
+    },
+    {
+      step: 4,
+      title: "PROBE 4: GIRO PT TEKNIK UTAMA (HOLDING BOOKS OPEN)",
+      desc: "Giro Rp 185 Juta diterima sebelum tutup buku tetapi sengaja ditunda pembukuannya oleh kasir. Melanggar asersi PISAH BATAS KAS. Koreksi AJE 4: Mengakui Kas dan mengurangi Piutang Rp 185 Juta.",
+      carriageX: 220,
+      carriageY: 102,
+      needleDeg: -10,
+      sales: "Rp 7.716.000.000",
+      subSales: "Tidak ada dampak penjualan",
+      ar: "Rp 1.881.000.000",
+      subAR: "Pelunasan giro dicatat",
+      profit: "Rp 983.000.000",
+      subProfit: "Netral terhadap laba",
+      misstatement: "Rp 185.000.000",
+      severity: "WARNING",
+      opinion: "MELAMPAUI TE (Rp 166,5M)"
+    },
+    {
+      step: 5,
+      title: "STATUS AUDITED: SELURUH AJE DITERAPKAN (FINAL)",
+      desc: "Seluruh penyesuaian (AJE 1 s.d. 6) termasuk retur dan hapus buku pailit telah dibukukan. Laba bersih final terkalibrasi menjadi Rp 495,5 Juta. Seluruh asersi kini terpenuhi secara wajar.",
+      carriageX: 280,
+      carriageY: 130,
+      needleDeg: -120, // Kembali ke posisi 0 / Kalibrasi aman
+      sales: "Rp 7.716.000.000",
+      subSales: "Penjualan Wajar",
+      ar: "Rp 1.481.000.000",
+      subAR: "Net: Rp 1.318.500.000",
+      profit: "Rp 495.500.000",
+      subProfit: "Audited Net Income",
+      misstatement: "Rp 0 (Audited)",
+      severity: "SUCCESS",
+      opinion: "WAJAR TANPA PENGECUALIAN"
+    }
+  ];
+
+  function setAuditState(index) {
+    const data = auditStages[index];
+
+    // Update Slider & Active Button
+    document.getElementById('auditSlider').value = index;
+    document.getElementById('sliderPosText').innerText = `STEP ${index} / 5`;
+    const buttons = document.querySelectorAll('.btn-step');
+    buttons.forEach((b, i) => b.classList.toggle('active', i === index));
+
+    // Update Mechanical Rig Elements via SVG transform
+    const carriage = document.getElementById('carriageGroup');
+    carriage.setAttribute('transform', `translate(${data.carriageX}, ${data.carriageY})`);
+
+    const needle = document.getElementById('dialNeedle');
+    needle.setAttribute('transform', `rotate(${data.needleDeg} 56 56)`);
+
+    // Update Annunciator status light
+    const statusLight = document.getElementById('statusLight');
+    const statusText = document.getElementById('statusText');
+    if (data.severity === 'CRITICAL') {
+      statusLight.setAttribute('fill', '#f85149');
+      statusText.setAttribute('fill', '#f85149');
+      statusText.textContent = 'MAT. WEAKNESS';
+    } else if (data.severity === 'WARNING') {
+      statusLight.setAttribute('fill', '#fbbf24');
+      statusText.setAttribute('fill', '#fbbf24');
+      statusText.textContent = 'CTRL DEFICIENCY';
+    } else {
+      statusLight.setAttribute('fill', '#34d399');
+      statusText.setAttribute('fill', '#34d399');
+      statusText.textContent = 'SYSTEM AUDITED';
+    }
+
+    // Update Text Descriptions
+    document.getElementById('findingTitle').innerText = data.title;
+    document.getElementById('findingDesc').innerText = data.desc;
+
+    // Update Telemetry Cells
+    document.getElementById('valSales').innerText = data.sales;
+    document.getElementById('subSales').innerText = data.subSales;
+    document.getElementById('valAR').innerText = data.ar;
+    document.getElementById('subAR').innerText = data.subAR;
+    document.getElementById('valProfit').innerText = data.profit;
+    document.getElementById('subProfit').innerText = data.subProfit;
+    document.getElementById('valMisstatement').innerText = data.misstatement;
+
+    // Telemetry Status Header
+    const teleStatus = document.getElementById('telemetryStatus');
+    teleStatus.innerText = data.opinion;
+    if (data.severity === 'CRITICAL') {
+      teleStatus.style.color = 'var(--accent-red)';
+    } else if (data.severity === 'WARNING') {
+      teleStatus.style.color = 'var(--accent-amber)';
+    } else {
+      teleStatus.style.color = 'var(--accent-green)';
+    }
+  }
+
+  // Inisialisasi awal
+  setAuditState(0);
+</script>
+</body>
+</html>

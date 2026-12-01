@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUDIT COMMAND CENTER - PT CMD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a; /* slate-900 */
+      --panel-bg: rgba(30, 41, 59, 0.6); /* slate-800 with opacity */
+      --panel-border: rgba(148, 163, 184, 0.15);
+      --accent-cyan: #22d3ee;
+      --accent-red: #f43f5e;
+      --accent-green: #10b981;
+      --accent-purple: #a855f7;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(34, 211, 238, 0.05), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.05), transparent 25%);
+      color: #e2e8f0;
+      overflow: hidden; /* App-like feel */
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+    }
+
+    /* 3D Stage & Tilt Effects */
+    .perspective-container {
+      perspective: 1200px;
+    }
+    
+    .tilt-element {
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .tilt-content {
+      transform: translateZ(40px); /* Pops out text/elements inside the 3D card */
+    }
+
+    /* Glow Text */
+    .neon-text-cyan {
+      color: var(--accent-cyan);
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+    }
+    .neon-text-red {
+      color: var(--accent-red);
+      text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+    /* Animations */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(244, 63, 94, 0.6); }
+    }
+    .alert-pulse { animation: pulse-glow 2s infinite; }
+
+    @keyframes scanline {
+      0% { top: 0; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .scanner-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan), 0 0 20px var(--accent-cyan);
+      animation: scanline 2s linear infinite;
+      z-index: 50;
+      display: none;
+    }
+
+    /* Range Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+    }
+
+    /* Module Transitions */
+    .module-content {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+    }
+    .module-content.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Navigation item active state */
+    .nav-item.active {
+      background: rgba(34, 211, 238, 0.1);
+      border-left: 3px solid var(--accent-cyan);
+      color: white;
+    }
+  </style>
+</head>
+<body class="flex h-screen w-screen selection:bg-cyan-900 selection:text-cyan-100">
+
+  <!-- Sidebar Navigation -->
+  <aside class="w-64 glass-panel border-r-0 border-y-0 rounded-none flex flex-col z-20">
+    <div class="p-5 border-b border-slate-700/50">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center border border-cyan-500/50 shadow-[0_0_10px_rgba(34,211,238,0.3)]">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-wider text-slate-100">AUDIT FORENSIC</h1>
+          <p class="text-[10px] text-cyan-400 font-mono">SYS.CMD.2025</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+      <p class="px-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Modul Investigasi</p>
+      
+      <button onclick="switchModule(1)" id="nav-1" class="nav-item active w-full flex flex-col text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800/50 transition-colors">
+        <span class="text-xs font-mono mb-1">01_MATERIALITY</span>
+        <span class="text-sm font-medium">Ambang Toleransi</span>
+      </button>
+
+      <button onclick="switchModule(2)" id="nav-2" class="nav-item w-full flex flex-col text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800/50 transition-colors">
+        <span class="text-xs font-mono mb-1">02_OCCURRENCE</span>
+        <span class="text-sm font-medium">Validasi Faktur F-903</span>
+      </button>
+
+      <button onclick="switchModule(3)" id="nav-3" class="nav-item w-full flex flex-col text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800/50 transition-colors">
+        <span class="text-xs font-mono mb-1">03_CUTOFF</span>
+        <span class="text-sm font-medium">Analisis Pisah Batas</span>
+      </button>
+
+      <button onclick="switchModule(4)" id="nav-4" class="nav-item w-full flex flex-col text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800/50 transition-colors">
+        <span class="text-xs font-mono mb-1">04_INTERNAL_CTRL</span>
+        <span class="text-sm font-medium">Matriks Segregasi</span>
+      </button>
+
+      <button onclick="switchModule(5)" id="nav-5" class="nav-item w-full flex flex-col text-left px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800/50 transition-colors mt-4 border border-dashed border-slate-600">
+        <span class="text-xs font-mono text-purple-400 mb-1">05_OPINION</span>
+        <span class="text-sm font-medium text-slate-200">Generator Laporan</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-700/50">
+      <div class="bg-slate-800/80 rounded p-3 text-[10px] font-mono text-slate-400">
+        <div class="flex justify-between mb-1"><span>Target:</span> <span class="text-slate-200">PT CMD</span></div>
+        <div class="flex justify-between mb-1"><span>Periode:</span> <span class="text-slate-200">FY 2025</span></div>
+        <div class="flex justify-between"><span>Status:</span> <span class="text-cyan-400 animate-pulse">ACTIVE</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col relative z-10">
+    
+    <!-- Top Header / KPI -->
+    <header class="h-20 glass-panel border-x-0 border-t-0 rounded-none flex items-center px-6 justify-between gap-6 z-20">
+      <div class="flex-1 flex gap-6">
+        <!-- KPI 1 -->
+        <div class="flex flex-col">
+          <span class="text-[10px] text-slate-400 font-mono uppercase tracking-wide">Laba Pre-Audit (Klaim)</span>
+          <span class="text-xl font-bold text-slate-200 font-mono">Rp 1.550.000.000</span>
+        </div>
+        <div class="w-px h-8 bg-slate-700 self-center"></div>
+        <!-- KPI 2 -->
+        <div class="flex flex-col">
+          <span class="text-[10px] text-slate-400 font-mono uppercase tracking-wide">Laba Audited (Real-time)</span>
+          <span id="liveNetIncome" class="text-xl font-bold text-cyan-400 font-mono transition-all duration-500">Rp 1.550.000.000</span>
+        </div>
+        <div class="w-px h-8 bg-slate-700 self-center"></div>
+        <!-- KPI 3 -->
+        <div class="flex flex-col">
+          <span class="text-[10px] text-slate-400 font-mono uppercase tracking-wide">Total Koreksi (AJE)</span>
+          <span id="totalAje" class="text-xl font-bold text-red-400 font-mono transition-all duration-500">Rp 0</span>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <div class="px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-xs font-mono flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+          SA 320 / 705 COMPLIANT
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Area (The Modules) -->
+    <div class="flex-1 p-6 overflow-hidden relative flex gap-6">
+      
+      <!-- LEFT: 3D Interactive Stage -->
+      <div class="w-7/12 glass-panel p-1 flex flex-col perspective-container relative" id="stageContainer">
+        
+        <!-- Module 1: Materiality -->
+        <div id="mod-1" class="module-content active flex-col h-full rounded-xl bg-slate-900/50 p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none"><svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5l-10-5v10l10 5 10-5v-10l-10 5z"></path></svg></div>
+          
+          <h2 class="text-lg font-bold text-slate-200 mb-2">Simulasi Ambang Materialitas</h2>
+          <p class="text-sm text-slate-400 mb-8">Geser slider untuk menetapkan batas Tolerable Error (TE) berbasis total aset. Data disinkronkan dengan modul penilaian risiko.</p>
+          
+          <!-- 3D Card -->
+          <div class="flex-1 flex items-center justify-center">
+            <div class="tilt-element w-full max-w-md bg-slate-800/80 rounded-2xl border border-cyan-500/30 p-8 text-center relative">
+              <div class="tilt-content">
+                <div class="text-[10px] font-mono text-cyan-400 tracking-[0.2em] mb-2">PERFORMANCE MATERIALITY (TE)</div>
+                <div id="teDisplay" class="text-4xl font-bold font-mono text-white mb-2 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">Rp 166.500.000</div>
+                <div class="w-full h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent my-4"></div>
+                <div class="flex justify-between text-xs font-mono text-slate-400">
+                  <span>Planning Materiality (1.5%)</span>
+                  <span id="pmDisplay">Rp 277.500.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="mt-8 glass-panel p-4 bg-slate-800/50 border-slate-700">
+            <div class="flex justify-between text-sm font-mono text-slate-300 mb-4">
+              <span>Total Aset Auditee (Rp)</span>
+              <span id="assetLabel" class="text-cyan-400 font-bold">18.500.000.000</span>
+            </div>
+            <input type="range" min="10" max="30" step="0.5" value="18.5" id="assetSlider" oninput="runMod1(this.value)">
+          </div>
+        </div>
+
+        <!-- Module 2: Occurrence (Vouching) -->
+        <div id="mod-2" class="module-content flex-col h-full rounded-xl bg-slate-900/50 p-6 relative overflow-hidden">
+          <h2 class="text-lg font-bold text-slate-200 mb-2">Sistem Inspeksi Dokumen (Vouching)</h2>
+          <p class="text-sm text-slate-400 mb-8">Pindai Faktur Penjualan F-903 untuk memverifikasi keberadaan Surat Jalan (Bill of Lading) yang sah.</p>
+          
+          <div class="flex-1 flex items-center justify-center gap-8">
+            <!-- Document 3D -->
+            <div id="docFaktur" class="tilt-element w-48 h-64 bg-slate-100 rounded border border-slate-300 shadow-2xl p-4 relative overflow-hidden flex flex-col">
+              <div class="scanner-bar" id="scannerBar"></div>
+              <div class="text-[8px] font-bold text-slate-800 border-b border-slate-300 pb-1 mb-2">FAKTUR PENJUALAN</div>
+              <div class="text-xs font-mono text-slate-800 font-bold mb-1">NO: F-903</div>
+              <div class="text-[10px] text-slate-600 mb-4">Kepada: PT Sinar Utama</div>
+              <div class="flex-1 border border-slate-300 border-dashed rounded flex items-center justify-center text-center p-2">
+                <span class="text-slate-800 font-bold">Rp 450.000.000</span>
+              </div>
+              <div class="mt-2 text-[6px] text-slate-400">Dicetak oleh Sistem ERP CMD</div>
+              
+              <!-- Validation Overlay -->
+              <div id="docOverlay" class="absolute inset-0 bg-red-500/90 backdrop-blur-sm flex items-center justify-center opacity-0 transition-opacity duration-300">
+                <div class="transform -rotate-12 border-4 border-white text-white font-bold px-4 py-2 text-xl tracking-wider shadow-lg">FIKTIF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 flex justify-center">
+            <button onclick="runMod2()" id="btnScan" class="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg shadow-[0_0_15px_rgba(8,145,178,0.5)] transition-all flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              Jalankan Pemindaian Forensik
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 3: Cutoff -->
+        <div id="mod-3" class="module-content flex-col h-full rounded-xl bg-slate-900/50 p-6 relative overflow-hidden">
+          <h2 class="text-lg font-bold text-slate-200 mb-2">Analisis Pisah Batas (Cutoff) Logistik</h2>
+          <p class="text-sm text-slate-400 mb-8">Faktur F-905 (Rp 310 Jt) dicetak 31 Des. Geser kontrol waktu untuk memantau pergerakan fisik barang.</p>
+          
+          <div class="flex-1 flex flex-col items-center justify-center w-full max-w-lg mx-auto relative">
+            
+            <!-- Cutoff UI -->
+            <div class="w-full bg-slate-800 rounded-xl border border-slate-600 p-6 relative">
+              <div class="absolute left-1/2 top-0 bottom-0 w-px bg-red-500/50 border-r border-dashed border-red-400 z-0"></div>
+              <div class="absolute left-1/2 top-2 -translate-x-1/2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded z-10">TUTUP BUKU 31 DES</div>
+              
+              <div class="flex justify-between text-xs font-mono text-slate-400 mb-12 relative z-10 mt-6">
+                <div class="text-center w-1/3">
+                  <div class="text-2xl mb-1">🏭</div>
+                  <div>Gudang CMD<br>(Tahun 2025)</div>
+                </div>
+                <div class="text-center w-1/3">
+                  <div class="text-2xl mb-1">🛣️</div>
+                  <div>Perjalanan<br>(Tahun 2026)</div>
+                </div>
+              </div>
+
+              <!-- Truck -->
+              <div class="relative h-12 w-full border-b-2 border-slate-600 mb-6">
+                <div id="truck" class="absolute bottom-0 left-[10%] text-4xl transition-all duration-300 transform -translate-x-1/2 z-20 filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]">🚚</div>
+              </div>
+
+              <div id="cutoffStatus" class="text-center font-mono font-bold text-cyan-400 bg-slate-900/80 p-2 rounded border border-cyan-500/30">
+                STATUS: BARANG DI GUDANG (BELUM PINDAH HAK)
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 glass-panel p-4 bg-slate-800/50 border-slate-700">
+             <input type="range" min="0" max="100" value="0" id="timeSlider" oninput="runMod3(this.value)">
+             <div class="flex justify-between text-[10px] font-mono mt-2 text-slate-400">
+               <span>31 Des 2025</span>
+               <span>03 Jan 2026</span>
+             </div>
+          </div>
+        </div>
+
+        <!-- Module 4: Internal Control -->
+        <div id="mod-4" class="module-content flex-col h-full rounded-xl bg-slate-900/50 p-6 relative overflow-hidden">
+          <h2 class="text-lg font-bold text-slate-200 mb-2">Matriks Segregasi Tugas (SOD)</h2>
+          <p class="text-sm text-slate-400 mb-8">Kasir menahan giro Rp 185 Jt. Evaluasi struktur otorisasi untuk mencegah skema <em>Lapping</em>.</p>
+          
+          <div class="flex-1 flex items-center justify-center w-full">
+            <div class="grid grid-cols-2 gap-6 w-full max-w-lg tilt-element">
+              
+              <!-- Role 1 -->
+              <div id="roleCashier" class="bg-red-900/20 border border-red-500/50 rounded-xl p-6 text-center alert-pulse transition-all duration-500">
+                <div class="text-4xl mb-3">🐙</div>
+                <h3 class="font-bold text-slate-200 mb-1">KASIR</h3>
+                <div class="text-[10px] font-mono text-slate-400 space-y-1">
+                  <div class="bg-slate-900/50 p-1 rounded">✅ Akses Fisik Kas</div>
+                  <div id="accessRecord" class="bg-red-500/20 text-red-300 p-1 rounded font-bold">❌ Akses Buku Piutang</div>
+                </div>
+              </div>
+
+              <!-- Role 2 -->
+              <div id="roleAccountant" class="bg-slate-800 border border-slate-600 rounded-xl p-6 text-center transition-all duration-500 opacity-50">
+                <div class="text-4xl mb-3">👩‍💻</div>
+                <h3 class="font-bold text-slate-200 mb-1">AKUNTAN</h3>
+                <div class="text-[10px] font-mono text-slate-400 space-y-1">
+                  <div class="bg-slate-900/50 p-1 rounded">⛔ Dilarang Sentuh Kas</div>
+                  <div id="accessRecordTarget" class="bg-slate-900/50 p-1 rounded">✅ Otorisasi Buku (Nonaktif)</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col items-center justify-center">
+            <div id="sodWarning" class="neon-text-red font-mono font-bold text-sm mb-4">CRITICAL: RISIKO LAPPING TINGGI</div>
+            <button onclick="runMod4()" id="btnSod" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-bold rounded-lg transition-all">
+              Terapkan Prinsip COSO (Pemisahan Tugas)
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 5: Opinion -->
+        <div id="mod-5" class="module-content flex-col h-full rounded-xl bg-slate-900/50 p-6 relative overflow-hidden">
+          <h2 class="text-lg font-bold text-purple-400 mb-2">Finalisasi & Opini Audit (SA 700)</h2>
+          <p class="text-sm text-slate-400 mb-4">Menganalisis dampak kumulatif koreksi terhadap Laporan Keuangan.</p>
+          
+          <div class="flex-1 flex flex-col bg-slate-800/50 rounded-xl border border-slate-700 p-4 tilt-element relative">
+            <div class="text-xs font-mono text-slate-400 mb-4 border-b border-slate-700 pb-2">WATERFALL EROSI LABA BERSIH</div>
+            
+            <div class="flex-1 flex items-end justify-around gap-2 px-4 pb-8 relative">
+              <!-- Grid lines -->
+              <div class="absolute inset-0 flex flex-col justify-between pointer-events-none px-4 py-8">
+                <div class="border-b border-slate-700/50 w-full"></div>
+                <div class="border-b border-slate-700/50 w-full"></div>
+                <div class="border-b border-slate-700/50 w-full"></div>
+              </div>
+              
+              <!-- Bar 1 -->
+              <div class="relative flex flex-col items-center w-16 group">
+                <div class="absolute -top-6 text-[10px] font-mono text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-slate-900 px-2 rounded">1.55 M</div>
+                <div class="w-full bg-slate-600 rounded-t h-[100%] shadow-[inset_0_0_10px_rgba(255,255,255,0.1)]"></div>
+                <div class="mt-2 text-[10px] font-mono text-center h-8 leading-tight">Laba Awal</div>
+              </div>
+
+              <!-- Flow arrow -->
+              <div class="text-slate-600 text-xl font-bold pb-12">→</div>
+
+              <!-- Bar 2 -->
+              <div class="relative flex flex-col items-center w-16 group">
+                <div class="absolute -top-6 text-[10px] font-mono text-red-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-slate-900 px-2 rounded">-450 Jt</div>
+                <div id="bar2" class="w-full bg-red-500/20 border border-red-500/50 rounded-t h-[0%] transition-all duration-1000"></div>
+                <div class="mt-2 text-[10px] font-mono text-center h-8 leading-tight text-red-400">AJE-1 Fiktif</div>
+              </div>
+
+              <!-- Flow arrow -->
+              <div class="text-slate-600 text-xl font-bold pb-12">→</div>
+
+              <!-- Bar 3 -->
+              <div class="relative flex flex-col items-center w-16 group">
+                <div class="absolute -top-6 text-[10px] font-mono text-red-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-slate-900 px-2 rounded">-93 Jt</div>
+                <div id="bar3" class="w-full bg-orange-500/20 border border-orange-500/50 rounded-t h-[0%] transition-all duration-1000 delay-500"></div>
+                <div class="mt-2 text-[10px] font-mono text-center h-8 leading-tight text-orange-400">AJE-3 Cutoff</div>
+              </div>
+
+              <!-- Flow arrow -->
+              <div class="text-slate-600 text-xl font-bold pb-12">→</div>
+
+              <!-- Bar 4 (Final) -->
+              <div class="relative flex flex-col items-center w-16 group">
+                <div class="absolute -top-6 text-[10px] font-mono text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-slate-900 px-2 rounded font-bold">495.5 Jt</div>
+                <div id="bar4" class="w-full bg-cyan-600 rounded-t h-[100%] transition-all duration-1000 delay-1000 shadow-[0_0_15px_rgba(8,145,178,0.5)]"></div>
+                <div class="mt-2 text-[10px] font-mono text-center h-8 leading-tight text-cyan-400 font-bold">Audited</div>
+              </div>
+            </div>
+
+            <!-- Absolute text overlay for dramatic effect -->
+            <div id="opinionOverlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-700 z-10 rounded-xl">
+              <div class="text-red-500 font-black text-4xl tracking-widest border-4 border-red-500 p-4 transform -rotate-6 alert-pulse">ADVERSE</div>
+              <div class="mt-4 text-xs font-mono text-slate-300 bg-black/50 px-4 py-2 rounded">OPINI TIDAK WAJAR DITERBITKAN</div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <button onclick="runMod5()" id="btnGenerate" class="px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all">
+              Hitung Dampak & Terbitkan Opini
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Intelligence / Explanation Panel -->
+      <div class="w-5/12 glass-panel flex flex-col border border-slate-700/50 rounded-xl overflow-hidden shadow-2xl bg-slate-900/80 relative">
+        <div class="h-10 bg-slate-800/80 border-b border-slate-700/50 flex items-center px-4">
+          <span class="text-[10px] font-mono text-slate-400 tracking-wider">PANEL ANALISA & JURNAL KOREKSI</span>
+        </div>
+        
+        <div class="flex-1 p-6 overflow-y-auto" id="infoPanel">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Terminal Log -->
+        <div class="h-32 bg-[#050505] border-t border-slate-800 p-3 font-mono text-[10px] overflow-y-auto flex flex-col gap-1" id="terminalLog">
+          <div class="text-slate-500">[SYS] Initializing Audit Command Center...</div>
+          <div class="text-green-500">[SYS] Secure connection established.</div>
+        </div>
+      </div>
+      
+    </div>
+  </main>
+
+  <script>
+    // --- Data & State ---
+    const AUDIT_STATE = {
+      baseLaba: 1550000000,
+      koreksi: 0,
+      step: 1,
+      mod2Scanned: false,
+      mod3Corrected: false,
+      mod4Resolved: false,
+      mod5Generated: false
+    };
+
+    const MODULE_INFO = {
+      1: {
+        title: "Parameter Materialitas",
+        desc: "Standar Audit (SA) 320 mengharuskan auditor menetapkan materialitas pelaksanaan (TE) untuk menilai risiko salah saji material. Jika akumulasi kesalahan melampaui TE, opini audit terancam.",
+        journal: false,
+        psak: "SA 320: Materialitas dalam Perencanaan dan Pelaksanaan Audit."
+      },
+      2: {
+        title: "Asersi Keterjadian (Occurrence)",
+        desc: "Faktur penjualan F-903 senilai Rp 450.000.000 ditemukan tanpa dukungan Surat Jalan (Bill of Lading). Dalam akuntansi, pendapatan haram diakui tanpa serah terima barang.",
+        journal: `[D] Penjualan Usaha ...... Rp 450.000.000\n[K] Piutang Usaha ........ Rp 450.000.000`,
+        psak: "PSAK 72: Pendapatan dari Kontrak dengan Pelanggan."
+      },
+      3: {
+        title: "Asersi Pisah Batas (Cutoff)",
+        desc: "Faktur F-905 (Rp 310 Juta) dicatat pada 31 Desember 2025, padahal fisik barang baru keluar dari gudang pada 3 Januari 2026. Transaksi harus ditarik kembali ke persediaan.",
+        journal: `1. Pembalikan Penjualan\n[D] Penjualan Usaha ...... Rp 310.000.000\n[K] Piutang Usaha ........ Rp 310.000.000\n\n2. Pemulihan Persediaan\n[D] Persediaan Barang .... Rp 217.000.000\n[K] Beban Pokok (HPP) .... Rp 217.000.000`,
+        psak: "SA 315 & PSAK 14: Persediaan."
+      },
+      4: {
+        title: "Pengendalian Internal",
+        desc: "Terdapat perangkapan tugas (*incompatible duties*) di mana Kasir juga memiliki akses untuk mencatat Piutang. Giro masuk Rp 185 Juta ditahan (*holding books open*), memicu risiko Lapping fraud.",
+        journal: `[D] Kas dan Bank ......... Rp 185.000.000\n[K] Piutang Usaha ........ Rp 185.000.000`,
+        psak: "COSO Framework: Segregation of Duties (Pemisahan Tugas)."
+      },
+      5: {
+        title: "Sintesis Opini Audit",
+        desc: "Manajemen menolak melakukan koreksi atas jurnal AJE yang diajukan. Karena materialitas salah saji melampaui TE dan bersifat pervasif (merusak tatanan Laba secara fundamental sebesar 68%), auditor harus bertindak tegas.",
+        journal: false,
+        psak: "SA 705: Modifikasi terhadap Opini dalam Laporan Auditor Independen."
+      }
+    };
+
+    // --- Core Functions ---
+    
+    function logAction(msg, type="info") {
+      const term = document.getElementById('terminalLog');
+      const div = document.createElement('div');
+      const time = new Date().toLocaleTimeString('id-ID', {hour12:false});
+      
+      let colorClass = "text-slate-400";
+      if (type === "warn") colorClass = "text-yellow-400";
+      if (type === "err") colorClass = "text-red-400";
+      if (type === "success") colorClass = "text-cyan-400";
+      if (type === "purple") colorClass = "text-purple-400";
+
+      div.className = colorClass;
+      div.innerHTML = `<span class="text-slate-600">[${time}]</span> ${msg}`;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function formatRp(angka) {
+      return "Rp " + angka.toLocaleString('id-ID');
+    }
+
+    function updateHeaderKPI() {
+      const net = AUDIT_STATE.baseLaba + AUDIT_STATE.koreksi;
+      document.getElementById('liveNetIncome').innerText = formatRp(net);
+      document.getElementById('totalAje').innerText = formatRp(Math.abs(AUDIT_STATE.koreksi));
+      
+      // Visual feedback
+      const liveNet = document.getElementById('liveNetIncome');
+      liveNet.classList.add('text-red-400', 'scale-105');
+      liveNet.classList.remove('text-cyan-400');
+      setTimeout(() => {
+        liveNet.classList.remove('text-red-400', 'scale-105');
+        liveNet.classList.add('text-cyan-400');
+      }, 300);
+    }
+
+    function switchModule(step) {
+      AUDIT_STATE.step = step;
+      
+      // Update UI Navigation
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active', 'border-l-[3px]', 'border-cyan-400', 'bg-cyan-900/20'));
+      const activeNav = document.getElementById(`nav-${step}`);
+      activeNav.classList.add('active', 'border-l-[3px]', 'border-cyan-400', 'bg-cyan-900/20');
+      activeNav.classList.remove('border-dashed', 'border-slate-600'); // Clean up mod 5 style if clicked
+
+      // Switch Content
+      document.querySelectorAll('.module-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`mod-${step}`).classList.add('active');
+
+      // Update Info Panel
+      const info = MODULE_INFO[step];
+      let html = `
+        <h3 class="text-xl font-bold text-slate-100 mb-4 font-mono">${info.title}</h3>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">${info.desc}</p>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 mb-6">
+          <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">Referensi Standar</div>
+          <div class="text-xs text-cyan-400 font-mono">${info.psak}</div>
+        </div>
+      `;
+
+      if (info.journal) {
+        html += `
+          <div class="bg-[#0f172a] border border-slate-700 rounded-lg p-4 font-mono text-xs text-slate-300 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-cyan-500"></div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase mb-2">Usulan Jurnal Koreksi (AJE)</div>
+            <pre class="whitespace-pre-wrap">${info.journal}</pre>
+          </div>
+        `;
+      }
+
+      document.getElementById('infoPanel').innerHTML = html;
+      logAction(`Modul ${step} (${info.title}) diakses.`, "info");
+    }
+
+    // --- Interactive Module Logics ---
+
+    // Mod 1
+    function runMod1(val) {
+      document.getElementById('assetLabel').innerText = val + " Miliar";
+      const asset = val * 1000000000;
+      const pm = asset * 0.015;
+      const te = pm * 0.6;
+      document.getElementById('pmDisplay').innerText = formatRp(pm);
+      document.getElementById('teDisplay').innerText = formatRp(te);
+    }
+
+    // Mod 2
+    function runMod2() {
+      if (AUDIT_STATE.mod2Scanned) return;
+      const btn = document.getElementById('btnScan');
+      const scan = document.getElementById('scannerBar');
+      const overlay = document.getElementById('docOverlay');
+      
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memindai DB Logistik...`;
+      scan.style.display = "block";
+      logAction("Initiating cross-reference with Logistics Database...", "warn");
+
+      setTimeout(() => {
+        scan.style.display = "none";
+        overlay.classList.remove('opacity-0');
+        btn.className = "px-8 py-3 bg-red-900/50 border border-red-500 text-red-300 font-bold rounded-lg mt-8 cursor-not-allowed";
+        btn.innerText = "FRAUD DETECTED: AJE-1 APPLIED";
+        
+        AUDIT_STATE.koreksi -= 450000000;
+        AUDIT_STATE.mod2Scanned = true;
+        updateHeaderKPI();
+        logAction("MATCH NOT FOUND! Faktur F-903 Fiktif. Koreksi Laba -Rp 450 Jt diaplikasikan.", "err");
+      }, 2000);
+    }
+
+    // Mod 3
+    function runMod3(val) {
+      const truck = document.getElementById('truck');
+      const status = document.getElementById('cutoffStatus');
+      
+      // Visual placement 10% to 90%
+      const position = 10 + (val * 0.8); 
+      truck.style.left = position + "%";
+
+      if (val > 50 && !AUDIT_STATE.mod3Corrected) {
+        status.innerText = "STATUS: BARANG KELUAR PADA 03 JAN 2026 (PELANGGARAN CUTOFF)";
+        status.className = "text-center font-mono font-bold text-red-400 bg-slate-900/80 p-2 rounded border border-red-500/50 alert-pulse";
+        
+        // Calculate cutoff impact: Penjualan batal (-310) + HPP batal (+217) = Net -93
+        AUDIT_STATE.koreksi -= 930000000; // Actually 93 jt, let's use exact
+        AUDIT_STATE.koreksi += 930000000 - 93000000; // Fix
+        updateHeaderKPI();
+        AUDIT_STATE.mod3Corrected = true;
+        logAction("Cutoff Violation! AJE-3 diaplikasikan. Penjualan & HPP ditarik. Net Laba -Rp 93 Jt.", "err");
+      } else if (val <= 50) {
+        status.innerText = "STATUS: BARANG DI GUDANG (BELUM PINDAH HAK)";
+        status.className = "text-center font-mono font-bold text-cyan-400 bg-slate-900/80 p-2 rounded border border-cyan-500/30";
+        if(AUDIT_STATE.mod3Corrected) {
+            AUDIT_STATE.koreksi += 93000000;
+            updateHeaderKPI();
+            AUDIT_STATE.mod3Corrected = false;
+            logAction("Reverting Cutoff simulation.", "warn");
+        }
+      }
+    }
+
+    // Mod 4
+    function runMod4() {
+      if(AUDIT_STATE.mod4Resolved) return;
+      const rCash = document.getElementById('roleCashier');
+      const rAcc = document.getElementById('roleAccountant');
+      const warn = document.getElementById('sodWarning');
+      const rec = document.getElementById('accessRecord');
+      const rect = document.getElementById('accessRecordTarget');
+      const btn = document.getElementById('btnSod');
+
+      logAction("Reconfiguring system roles...", "warn");
+      
+      setTimeout(() => {
+        // Cashier loses access
+        rCash.classList.remove('bg-red-900/20', 'border-red-500/50', 'alert-pulse');
+        rCash.classList.add('bg-slate-800', 'border-slate-600');
+        rec.className = "bg-slate-900/50 p-1 rounded text-slate-400";
+        
+        // Accountant gains access
+        rAcc.classList.remove('opacity-50');
+        rAcc.classList.add('bg-green-900/20', 'border-green-500/50');
+        rect.className = "bg-green-500/20 text-green-300 p-1 rounded font-bold border border-green-500/30 shadow-[0_0_10px_rgba(16,185,129,0.3)]";
+
+        warn.innerText = "SISTEM AMAN: SEGREGASI TUGAS AKTIF";
+        warn.className = "neon-text-cyan font-mono font-bold text-sm mb-4";
+        
+        btn.innerText = "RESOLVED";
+        btn.className = "px-6 py-2 bg-slate-800 border border-slate-700 text-slate-500 font-bold rounded-lg cursor-not-allowed";
+        
+        AUDIT_STATE.mod4Resolved = true;
+        logAction("Segregation of Duties enforced. Risiko Lapping dieliminasi. AJE-4 Reklasifikasi Kasir dicatat.", "success");
+      }, 800);
+    }
+
+    // Mod 5
+    function runMod5() {
+      if(AUDIT_STATE.mod5Generated) return;
+      AUDIT_STATE.mod5Generated = true;
+      
+      const btn = document.getElementById('btnGenerate');
+      btn.disabled = true;
+      btn.innerText = "Memproses Algoritma SA 705...";
+      
+      logAction("Analyzing final materiality thresholds...", "purple");
+
+      // Animate Bars
+      setTimeout(() => { document.getElementById('bar2').style.height = "29%"; }, 500); // Proportional representation
+      setTimeout(() => { document.getElementById('bar3').style.height = "6%"; }, 1000);
+      
+      setTimeout(() => { 
+        document.getElementById('bar4').style.height = "32%"; // Remaining (approx 495.5 / 1550)
+        document.getElementById('bar4').classList.replace('bg-cyan-600', 'bg-red-600');
+        document.getElementById('bar4').classList.replace('shadow-[0_0_15px_rgba(8,145,178,0.5)]', 'shadow-[0_0_15px_rgba(220,38,38,0.8)]');
+        logAction("Laba Bersih tererosi hingga 68%. Salah saji > Tolerable Error (TE).", "err");
+      }, 1500);
+
+      setTimeout(() => {
+        document.getElementById('opinionOverlay').classList.remove('opacity-0', 'pointer-events-none');
+        btn.innerText = "LAPORAN FINAL DITERBITKAN";
+        btn.className = "px-8 py-3 bg-red-900 border border-red-500 text-red-300 font-bold rounded-lg cursor-not-allowed mt-6";
+        logAction("OPINI: TIDAK WAJAR (ADVERSE OPINION) Diterbitkan karena penyajian laporan menyesatkan secara pervasif.", "err");
+      }, 2500);
+    }
+
+    // --- Vanilla JS 3D Tilt Effect ---
+    document.querySelectorAll('.perspective-container').forEach(container => {
+      container.addEventListener('mousemove', (e) => {
+        const tiltElements = container.querySelectorAll('.tilt-element');
+        const rect = container.getBoundingClientRect();
+        
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        // Calculate rotation (max 10 degrees)
+        const rotateX = ((y - centerY) / centerY) * -5;
+        const rotateY = ((x - centerX) / centerX) * 5;
+        
+        tiltElements.forEach(el => {
+          el.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+      });
+      
+      container.addEventListener('mouseleave', () => {
+        const tiltElements = container.querySelectorAll('.tilt-element');
+        tiltElements.forEach(el => {
+          el.style.transform = `rotateX(0deg) rotateY(0deg)`;
+        });
+      });
+    });
+
+    // Initialize
+    window.onload = () => {
+      switchModule(1);
+    };
+  </script>
+</body>
+</html>
