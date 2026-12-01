@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>Anatomi Audit Siklus Penjualan &amp; Piutang — PT Cahaya Makmur Distribusi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 42%, transparent);
+      --amber-border: color-mix(in srgb, var(--data-3) 42%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+
+      /* Shared semantic & focus tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4, p { margin: 0; }
+    .page-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+    }
+    .page-subtitle {
+      margin-top: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 78ch;
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.18;
+      color: var(--on-surface);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panels & Wells */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Header layout */
+    .dossier-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons & Controls */
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+      border-color: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .btn.is-active {
+      background: var(--cyan-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: 3px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .chip-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+    .chip-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+    .chip-amber {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid var(--amber-border);
+    }
+    .chip-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+
+    /* Top KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .metric-subrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .metric-delta-pos { color: var(--tertiary); }
+    .metric-delta-neg { color: var(--error); }
+    .metric-delta-warn { color: var(--warning); }
+
+    /* Opinion Readiness Bar */
+    .opinion-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .opinion-bar.is-ready {
+      border-color: var(--sage-border);
+      background: linear-gradient(90deg, var(--sage-tint) 0%, var(--surface-container-low) 55%);
+    }
+    .opinion-bar.is-blocked {
+      border-color: var(--error-border);
+      background: linear-gradient(90deg, var(--error-tint) 0%, var(--surface-container-low) 55%);
+    }
+
+    /* Asymmetric 2-column grids */
+    .split-rig {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .split-materiality {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Transaction selector bar */
+    .tx-selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .tx-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      flex: 1 1 155px;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tx-btn:hover {
+      border-color: var(--outline);
+      background: var(--surface-container-high);
+    }
+    .tx-btn.is-active {
+      border-color: var(--primary);
+      background: var(--cyan-tint);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .tx-btn-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tx-btn-name {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Isometric SVG Rig styling */
+    .rig-stage {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      overflow: hidden;
+    }
+    .rig-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 330px;
+    }
+    .rig-grid-line {
+      stroke: var(--outline-variant);
+      stroke-width: 0.7;
+      opacity: 0.55;
+    }
+    .iso-pipe-bg {
+      fill: none;
+      stroke: var(--outline);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.45;
+    }
+    .iso-pipe-active {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 7 7;
+      animation: pipeFlow 1.2s linear infinite;
+    }
+    .iso-pipe-alert {
+      stroke: var(--error);
+    }
+    .iso-pipe-ok {
+      stroke: var(--tertiary);
+    }
+    @keyframes pipeFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    .iso-station {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .iso-station:hover .iso-top {
+      fill: var(--surface-container-high);
+    }
+    .iso-top {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 1.2;
+    }
+    .iso-left {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 1.2;
+    }
+    .iso-right {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 1.2;
+    }
+    .iso-station.is-focused .iso-top {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .iso-station.is-fault .iso-top {
+      stroke: var(--error);
+      stroke-width: 2;
+    }
+    .iso-station.is-reconciled .iso-top {
+      stroke: var(--tertiary);
+      stroke-width: 1.8;
+    }
+    .iso-label {
+      font-family: var(--font-label);
+      font-size: 10px;
+      fill: var(--on-surface);
+      font-weight: 600;
+    }
+    .iso-sublabel {
+      font-family: var(--font-label);
+      font-size: 8.5px;
+      fill: var(--on-surface-variant);
+    }
+    .iso-badge-bg-err { fill: var(--error-tint); stroke: var(--error); stroke-width: 1; }
+    .iso-badge-bg-ok { fill: var(--sage-tint); stroke: var(--tertiary); stroke-width: 1; }
+    .iso-badge-bg-warn { fill: var(--amber-tint); stroke: var(--warning); stroke-width: 1; }
+    .iso-badge-text-err { font-family: var(--font-label); font-size: 8.5px; fill: var(--error); font-weight: 600; }
+    .iso-badge-text-ok { font-family: var(--font-label); font-size: 8.5px; fill: var(--tertiary); font-weight: 600; }
+    .iso-badge-text-warn { font-family: var(--font-label); font-size: 8.5px; fill: var(--warning); font-weight: 600; }
+
+    /* Forensic Inspector */
+    .inspector-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      height: 100%;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kv-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kv-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .callout-block {
+      border-left: 3px solid var(--primary);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+    }
+    .callout-block.is-fault {
+      border-left-color: var(--error);
+    }
+    .callout-block.is-ok {
+      border-left-color: var(--tertiary);
+    }
+
+    /* SA 320 Materiality Dial SVG */
+    .dial-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dial-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+    }
+    .dial-needle-group {
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .dial-readout {
+      text-align: center;
+    }
+
+    /* Form Controls with Labels Above */
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+    .num-input, .search-input, .select-input {
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+    thead th.num, tbody td.num, tfoot td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.is-interactive { cursor: pointer; }
+    tbody tr.is-interactive:hover { background: var(--surface-container); }
+    tbody tr.is-selected-row { background: var(--cyan-tint); }
+    tbody tr.row-subtotal {
+      background: var(--surface-container-low);
+      font-weight: 600;
+    }
+    tfoot td {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      border-top: var(--hairline-strong);
+    }
+
+    /* Checkbox touch target */
+    .aje-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .aje-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Bar visual inside telemetry table */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .bar-fill-primary {
+      height: 100%;
+      background: var(--data-1);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill-sage {
+      height: 100%;
+      background: var(--data-2);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill-err {
+      height: 100%;
+      background: var(--error);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* View Tabs */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Assertions Grid */
+    .assertion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Executive Visual Analytics Dashboard */
+    .exec-dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .ratio-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .ratio-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .ratio-val-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .ratio-big {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .scenario-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .wf-bar {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .wf-bar:hover {
+      opacity: 0.82;
+    }
+    .aging-vis-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+    .aging-vis-row:last-child {
+      border-bottom: none;
+    }
+    .dual-bar-group {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .split-rig, .split-materiality {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .kv-grid {
+        grid-template-columns: 1fr;
+      }
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER -->
+    <header class="dossier-header">
+      <div>
+        <div class="data-label">KAP Rekso, Tanubrata &amp; Rekan &middot; KKP B.160-MASTER &middot; 31 Desember 2025</div>
+        <h1 class="page-title">Anatomi Audit Siklus Penjualan &amp; Piutang — PT Cahaya Makmur Distribusi</h1>
+        <p class="page-subtitle">
+          Konsol diagnostik interaktif pengujian saldo Piutang Usaha (102), Cadangan Kerugian Piutang (103), dan pisah batas Penjualan–Persediaan berdasarkan kerangka SA 320, SA 505, SA 540, PSAK 72, dan PSAK 71.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" id="btn-apply-all-aje" onclick="applyAllAJEs()">Terapkan Semua AJE (Audited)</button>
+        <button type="button" class="btn btn-sm" id="btn-reset-preaudit" onclick="resetToPreAudit()">Reset ke Pre-Audit</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export-kkp" onclick="exportKkpCsv()">Ekspor Ringkasan KKP (.CSV)</button>
+      </div>
+    </header>
+
+    <!-- OPINION READINESS BAR -->
+    <section class="opinion-bar is-blocked" id="opinion-status-bar" aria-live="polite">
+      <div>
+        <div class="data-label">Status Simulasi Opini Audit (SA 700 / SPAP)</div>
+        <div class="subhead" id="opinion-headline" style="margin-top: var(--space-xs);">
+          TIDAK DAPAT MERUMUSKAN OPINI WAJAR TANPA PENGECUALIAN — Salah Saji Belum Dikoreksi Melampaui Materialitas
+        </div>
+        <p id="opinion-detail" style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 2px;">
+          Aktifkan seluruh Usulan Jurnal Penyesuaian Audit (AJE-1 s.d. AJE-6) agar sisa salah saji berada di bawah ambang batas Tolerable Error (TE).
+        </p>
+      </div>
+      <div id="opinion-chip-slot">
+        <span class="status-chip chip-error">Sisa Salah Saji Bruto: Rp 1.220.000.000</span>
+      </div>
+    </section>
+
+    <!-- TOP KPI TELEMETRY -->
+    <section aria-label="Telemetri Keuangan Utama">
+      <div class="kpi-grid">
+        <div class="panel metric-tile">
+          <span class="data-label">102 &middot; Piutang Usaha Bruto</span>
+          <div class="metric-value" id="kpi-ar-val">Rp 3.630.000.000</div>
+          <div class="metric-subrow">
+            <span style="color: var(--on-surface-variant);">Pre: Rp 4.850.000.000</span>
+            <span id="kpi-ar-delta" class="metric-delta-neg">-Rp 1.220.000.000</span>
+          </div>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">103 &middot; Cadangan Kerugian Piutang</span>
+          <div class="metric-value" id="kpi-ckp-val">(Rp 221.100.000)</div>
+          <div class="metric-subrow">
+            <span style="color: var(--on-surface-variant);">Pre: (Rp 138.500.000)</span>
+            <span id="kpi-ckp-delta" class="metric-delta-warn">-Rp 82.600.000 net</span>
+          </div>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">401–402 &middot; Penjualan Bersih</span>
+          <div class="metric-value" id="kpi-sales-val">Rp 11.590.000.000</div>
+          <div class="metric-subrow">
+            <span style="color: var(--on-surface-variant);">Pre: Rp 12.500.000.000</span>
+            <span id="kpi-sales-delta" class="metric-delta-neg">-Rp 910.000.000</span>
+          </div>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">303 &middot; Laba Bersih Tahun Berjalan</span>
+          <div class="metric-value" id="kpi-ni-val">Rp 484.400.000</div>
+          <div class="metric-subrow">
+            <span style="color: var(--on-surface-variant);">Pre: Rp 1.420.000.000</span>
+            <span id="kpi-ni-delta" class="metric-delta-neg">-Rp 935.600.000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION: EXECUTIVE INTERACTIVE DASHBOARD & VISUAL ANALYTICS -->
+    <section class="panel" aria-labelledby="exec-dash-title">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div>
+          <span class="data-label">Executive Audit Command Center &middot; Visual Telemetry</span>
+          <h2 class="section-heading" id="exec-dash-title" style="margin-top: var(--space-xs);">
+            Dashboard Analitik Jembatan Rekonsiliasi, Rasio Keuangan &amp; Eksposur Umur Piutang
+          </h2>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Mode Grafik Waterfall">
+          <button type="button" class="btn btn-sm is-active" id="btn-wf-ar" onclick="setWaterfallMetric('ar')">Bridge Piutang Usaha</button>
+          <button type="button" class="btn btn-sm" id="btn-wf-ni" onclick="setWaterfallMetric('ni')">Bridge Laba Bersih</button>
+        </div>
+      </div>
+
+      <!-- PRESET AUDIT SCENARIO SIMULATOR BAR -->
+      <div class="scenario-bar">
+        <span class="data-label">Skenario Simulasi Cepat:</span>
+        <div class="scenario-pills">
+          <button type="button" class="btn btn-sm" id="scen-pre" onclick="applyScenario('pre')">1. Laporan Klien (Pre-Audit)</button>
+          <button type="button" class="btn btn-sm" id="scen-cutoff" onclick="applyScenario('cutoff')">2. Koreksi Pisah Batas &amp; Kas</button>
+          <button type="button" class="btn btn-sm" id="scen-fraud" onclick="applyScenario('fraud')">3. Koreksi Fiktif &amp; Retur</button>
+          <button type="button" class="btn btn-sm" id="scen-ckp" onclick="applyScenario('ckp')">4. Koreksi Pailit &amp; CKP SA 540</button>
+          <button type="button" class="btn btn-sm is-active" id="scen-audited" onclick="applyScenario('audited')">5. Full Audited (Opini WTP)</button>
+        </div>
+      </div>
+
+      <!-- CHARTS: WATERFALL BRIDGE + AGING EXPOSURE -->
+      <div class="exec-dashboard-grid">
+        <!-- Waterfall Bridge SVG -->
+        <div class="well" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm); flex-wrap: wrap; gap: var(--space-xs);">
+            <div>
+              <span class="data-label" id="wf-subtitle">JEMBATAN REKONSILIASI SALDO PIUTANG USAHA BRUTO (102)</span>
+              <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Klik batang AJE pada grafik untuk mengaktifkan/menonaktifkan koreksi secara langsung</div>
+            </div>
+            <span class="status-chip chip-cyan" id="wf-summary-chip">Pre 4.850M &rarr; Sim 3.630M</span>
+          </div>
+
+          <svg id="waterfall-svg" class="chart-svg" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafik Waterfall Rekonsiliasi Audit"></svg>
+        </div>
+
+        <!-- Visual Aging & Allowance Gap -->
+        <div class="well" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+              <span class="data-label">Distribusi Umur Piutang &amp; Gap Cadangan (SA 540)</span>
+              <span class="status-chip chip-amber" id="aging-gap-chip">Defisit Klien: Rp 82,6 Jt</span>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+              Perbandingan eksposur saldo piutang per kelompok umur (Pre-Audit vs Simulasi) dan kecukupan tarif CKP.
+            </p>
+            <div id="aging-visual-bars">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: var(--hairline); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs);">
+            <span class="data-label">Sampling Konfirmasi SA 505: 8 Debitur (Rp 3,15 M / 64,9% Populasi)</span>
+            <span class="status-chip chip-sage">Tingkat Respons + Alt: 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC FINANCIAL RATIOS & ANALYTICAL PROCEDURES (SA 520) -->
+      <div class="ratio-strip" aria-label="Indikator Prosedur Analitis SA 520">
+        <div class="ratio-card">
+          <span class="data-label">Days Sales Outstanding (DSO)</span>
+          <div class="ratio-val-row">
+            <span class="ratio-big" id="ratio-dso-sim">114,3 Hari</span>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Pre: 141,6 Hari</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--on-surface-variant);">Target kredit normal: 30–60 hari. Penurunan mencerminkan eliminasi piutang fiktif &amp; macet.</p>
+        </div>
+
+        <div class="ratio-card">
+          <span class="data-label">Perputaran Piutang (AR Turnover)</span>
+          <div class="ratio-val-row">
+            <span class="ratio-big" id="ratio-art-sim">3,19x</span>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Pre: 2,58x</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--on-surface-variant);">Penjualan Bersih dibagi Piutang Bruto. Efektivitas penagihan riil meningkat pasca-koreksi.</p>
+        </div>
+
+        <div class="ratio-card">
+          <span class="data-label">Rasio CKP terhadap Piutang</span>
+          <div class="ratio-val-row">
+            <span class="ratio-big" id="ratio-ckp-sim">6,09%</span>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Pre: 2,86%</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--on-surface-variant);">Mencerminkan pencadangan konservatif SA 540 untuk piutang &gt;60 hari.</p>
+        </div>
+
+        <div class="ratio-card">
+          <span class="data-label">Net Profit Margin (NPM)</span>
+          <div class="ratio-val-row">
+            <span class="ratio-big" id="ratio-npm-sim">4,18%</span>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Pre: 11,36%</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--on-surface-variant);">Koreksi <em>overstatement</em> laba sebesar -65,9% akibat penjualan fiktif, cutoff, dan beban CKP.</p>
+        </div>
+
+        <div class="ratio-card">
+          <span class="data-label">Piutang Usaha Neto (NRV)</span>
+          <div class="ratio-val-row">
+            <span class="ratio-big" id="ratio-nrv-sim">Rp 3,41 M</span>
+            <span class="mono" style="font-size: 0.75rem; color: var(--on-surface-variant);">Pre: Rp 4,71 M</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--on-surface-variant);">Nilai bersih dapat direalisasi (<em>Net Realizable Value</em>) di Neraca per 31 Des 2025.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ISOMETRIC DIAGNOSTIC RIG + 5 MAIN TRANSACTIONS -->
+    <section class="panel" aria-labelledby="sec1-title">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+        <div>
+          <span class="data-label">Simulasi Rig Diagnostik Teknis &amp; Pengujian Substantif</span>
+          <h2 class="section-heading" id="sec1-title" style="margin-top: var(--space-xs);">
+            Anatomi Aliran Siklus Penjualan &amp; Uji 5 Transaksi Kritis
+          </h2>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+          <button type="button" class="btn btn-sm is-active" id="btn-rig-pre" onclick="setRigMode('anomaly')">Mode Temuan Pre-Audit</button>
+          <button type="button" class="btn btn-sm" id="btn-rig-post" onclick="setRigMode('reconciled')">Mode Pasca-AJE (Terkendali)</button>
+        </div>
+      </div>
+
+      <!-- 5 TRANSACTION PROBE BUTTONS + BENCHMARK -->
+      <div class="tx-selector-row" role="tablist" aria-label="Pilih Kasus Transaksi Audit">
+        <button type="button" class="tx-btn is-active" data-tx="tx1" onclick="selectTx('tx1')">
+          <span class="tx-btn-code">01 &middot; F-903 FIKTIF</span>
+          <span class="tx-btn-name">PT Sinar Utama (Rp 450 Jt)</span>
+        </button>
+        <button type="button" class="tx-btn" data-tx="tx2" onclick="selectTx('tx2')">
+          <span class="tx-btn-code">02 &middot; F-904 / CM-108</span>
+          <span class="tx-btn-name">PT Mega Konstruksi (Rp 150 Jt)</span>
+        </button>
+        <button type="button" class="tx-btn" data-tx="tx3" onclick="selectTx('tx3')">
+          <span class="tx-btn-code">03 &middot; F-905 CUTOFF</span>
+          <span class="tx-btn-name">CV Bintang Timur (Rp 310 Jt)</span>
+        </button>
+        <button type="button" class="tx-btn" data-tx="tx4" onclick="selectTx('tx4')">
+          <span class="tx-btn-code">04 &middot; GIRO / LAPPING</span>
+          <span class="tx-btn-name">Toko Elektro Jaya (Rp 150 Jt)</span>
+        </button>
+        <button type="button" class="tx-btn" data-tx="tx5" onclick="selectTx('tx5')">
+          <span class="tx-btn-code">05 &middot; PAILIT &amp; CKP</span>
+          <span class="tx-btn-name">PT SUG &amp; Aging SA 540</span>
+        </button>
+        <button type="button" class="tx-btn" data-tx="tx6" onclick="selectTx('tx6')">
+          <span class="tx-btn-code">KONTROL &middot; SA 505</span>
+          <span class="tx-btn-name">PT Multi Mandiri (Rp 280 Jt)</span>
+        </button>
+      </div>
+
+      <div class="split-rig">
+        <!-- ISOMETRIC SVG RIG -->
+        <div class="rig-stage">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-xs) var(--space-sm);">
+            <span class="data-label" id="rig-telemetry-status">JALUR DIAGNOSTIK: ANOMALI TERDETEKSI PADA STASIUN 2 &amp; 3</span>
+            <span class="status-chip chip-cyan" id="rig-active-badge">PROBE: F-903</span>
+          </div>
+          <svg id="isometric-rig-svg" class="rig-svg" viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram rig diagnostik isometrik lima stasiun siklus penjualan dan piutang PT CMD">
+            <!-- Isometric Grid Floor -->
+            <g aria-hidden="true">
+              <line x1="60" y1="220" x2="380" y2="60" class="rig-grid-line"/>
+              <line x1="140" y1="260" x2="460" y2="100" class="rig-grid-line"/>
+              <line x1="220" y1="300" x2="540" y2="140" class="rig-grid-line"/>
+              <line x1="300" y1="340" x2="620" y2="180" class="rig-grid-line"/>
+              <line x1="380" y1="380" x2="700" y2="220" class="rig-grid-line"/>
+              <line x1="60" y1="220" x2="380" y2="380" class="rig-grid-line"/>
+              <line x1="140" y1="180" x2="460" y2="340" class="rig-grid-line"/>
+              <line x1="220" y1="140" x2="540" y2="300" class="rig-grid-line"/>
+              <line x1="300" y1="100" x2="620" y2="260" class="rig-grid-line"/>
+              <line x1="380" y1="60" x2="700" y2="220" class="rig-grid-line"/>
+            </g>
+
+            <!-- Isometric Conduit Pipes connecting 5 stations -->
+            <!-- St1(135,190) -> St2(265,125) -> St3(410,165) -> St4(545,235) -> St5(380,305) -->
+            <path d="M 135 190 L 265 125 L 410 165 L 545 235 L 380 305 L 135 190" class="iso-pipe-bg"/>
+            <path id="rig-flow-12" d="M 135 190 L 265 125" class="iso-pipe-active"/>
+            <path id="rig-flow-23" d="M 265 125 L 410 165" class="iso-pipe-active"/>
+            <path id="rig-flow-34" d="M 410 165 L 545 235" class="iso-pipe-active"/>
+            <path id="rig-flow-45" d="M 545 235 L 380 305" class="iso-pipe-active"/>
+            <path id="rig-flow-51" d="M 380 305 L 135 190" class="iso-pipe-active"/>
+
+            <!-- STATION 1: Order & Credit Authorization (x=135, y=170) -->
+            <g class="iso-station" id="station-1" onclick="inspectStation(1)" tabindex="0" role="button" aria-label="Stasiun 1: Order dan Otorisasi Kredit">
+              <polygon points="135,130 205,165 135,200 65,165" class="iso-top"/>
+              <polygon points="65,165 135,200 135,232 65,197" class="iso-left"/>
+              <polygon points="205,165 135,200 135,232 205,197" class="iso-right"/>
+              <text x="135" y="160" text-anchor="middle" class="iso-label">1. ORDER &amp; KREDIT</text>
+              <text x="135" y="174" text-anchor="middle" class="iso-sublabel">SO / Otorisasi ERP</text>
+              <g id="badge-st1" transform="translate(88, 102)">
+                <rect width="94" height="20" rx="4" class="iso-badge-bg-warn"/>
+                <text x="47" y="13" text-anchor="middle" class="iso-badge-text-warn">KONTROL LEMAH</text>
+              </g>
+            </g>
+
+            <!-- STATION 2: Gudang & Bill of Lading (x=275, y=105) -->
+            <g class="iso-station" id="station-2" onclick="inspectStation(2)" tabindex="0" role="button" aria-label="Stasiun 2: Gudang dan Pengiriman Fisik BOL">
+              <polygon points="275,65 345,100 275,135 205,100" class="iso-top"/>
+              <polygon points="205,100 275,135 275,167 205,132" class="iso-left"/>
+              <polygon points="345,100 275,135 275,167 345,132" class="iso-right"/>
+              <text x="275" y="95" text-anchor="middle" class="iso-label">2. GUDANG &amp; BOL</text>
+              <text x="275" y="109" text-anchor="middle" class="iso-sublabel">Fisik &amp; Pisah Batas</text>
+              <g id="badge-st2" transform="translate(225, 37)">
+                <rect width="100" height="20" rx="4" class="iso-badge-bg-err"/>
+                <text x="50" y="13" text-anchor="middle" class="iso-badge-text-err">NO BOL / CUTOFF</text>
+              </g>
+            </g>
+
+            <!-- STATION 3: Penagihan & Jurnal Penjualan (x=425, y=145) -->
+            <g class="iso-station" id="station-3" onclick="inspectStation(3)" tabindex="0" role="button" aria-label="Stasiun 3: Penagihan dan Jurnal Penjualan">
+              <polygon points="425,105 495,140 425,175 355,140" class="iso-top"/>
+              <polygon points="355,140 425,175 425,207 355,172" class="iso-left"/>
+              <polygon points="495,140 425,175 425,207 495,172" class="iso-right"/>
+              <text x="425" y="135" text-anchor="middle" class="iso-label">3. PENAGIHAN (401)</text>
+              <text x="425" y="149" text-anchor="middle" class="iso-sublabel">Faktur &amp; Credit Memo</text>
+              <g id="badge-st3" transform="translate(373, 77)">
+                <rect width="104" height="20" rx="4" class="iso-badge-bg-err"/>
+                <text x="52" y="13" text-anchor="middle" class="iso-badge-text-err">OVERSTATE 910M</text>
+              </g>
+            </g>
+
+            <!-- STATION 4: Kasir, Giro & Bank Cutoff (x=565, y=225) -->
+            <g class="iso-station" id="station-4" onclick="inspectStation(4)" tabindex="0" role="button" aria-label="Stasiun 4: Kasir, Setoran Giro dan Rekonsiliasi Bank">
+              <polygon points="565,185 635,220 565,255 495,220" class="iso-top"/>
+              <polygon points="495,220 565,255 565,287 495,252" class="iso-left"/>
+              <polygon points="635,220 565,255 565,287 635,252" class="iso-right"/>
+              <text x="565" y="215" text-anchor="middle" class="iso-label">4. KAS &amp; GIRO (101)</text>
+              <text x="565" y="229" text-anchor="middle" class="iso-sublabel">Cutoff &amp; Anti-Lapping</text>
+              <g id="badge-st4" transform="translate(515, 157)">
+                <rect width="100" height="20" rx="4" class="iso-badge-bg-warn"/>
+                <text x="50" y="13" text-anchor="middle" class="iso-badge-text-warn">GIRO DITAHAN</text>
+              </g>
+            </g>
+
+            <!-- STATION 5: Buku Pembantu, Konfirmasi SA 505 & CKP (x=375, y=295) -->
+            <g class="iso-station" id="station-5" onclick="inspectStation(5)" tabindex="0" role="button" aria-label="Stasiun 5: Buku Pembantu Piutang, Konfirmasi SA 505 dan CKP SA 540">
+              <polygon points="375,255 460,295 375,335 290,295" class="iso-top"/>
+              <polygon points="290,295 375,335 375,368 290,328" class="iso-left"/>
+              <polygon points="460,295 375,335 375,368 460,328" class="iso-right"/>
+              <text x="375" y="290" text-anchor="middle" class="iso-label">5. SUB-LEDGER &amp; CKP</text>
+              <text x="375" y="304" text-anchor="middle" class="iso-sublabel">SA 505 &amp; Aging SA 540</text>
+              <g id="badge-st5" transform="translate(320, 342)">
+                <rect width="110" height="20" rx="4" class="iso-badge-bg-err"/>
+                <text x="55" y="13" text-anchor="middle" class="iso-badge-text-err">PAILIT &amp; CKP KURANG</text>
+              </g>
+            </g>
+
+            <!-- Center Telemetry Hub Readout inside Rig -->
+            <g transform="translate(565, 42)" aria-hidden="true">
+              <rect x="0" y="0" width="175" height="66" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="12" y="20" class="iso-sublabel">SALDO AR BRUTO SIMULASI</text>
+              <text id="rig-hub-ar" x="12" y="40" class="iso-label" style="font-size: 13px;">Rp 4.850.000.000</text>
+              <text id="rig-hub-status" x="12" y="56" class="iso-badge-text-err">CONTROL RISK: HIGH</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- FORENSIC TRANSACTION INSPECTOR -->
+        <div class="well inspector-box" id="tx-inspector-panel">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+            <div>
+              <span class="data-label" id="tx-ref-label">REF KKP: B.160/1 &middot; CUST-003</span>
+              <h3 class="subhead" id="tx-title" style="margin-top: 2px;">Faktur F-903 — Penjualan Fiktif PT Sinar Utama</h3>
+            </div>
+            <span class="status-chip chip-error" id="tx-severity-chip">SALAH SAJI MATERIAL</span>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv-item">
+              <div class="data-label">Saldo Buku Pre-Audit</div>
+              <div class="kv-val" id="tx-pre-val">Rp 450.000.000</div>
+            </div>
+            <div class="kv-item">
+              <div class="data-label">Konfirmasi / Bukti Sah</div>
+              <div class="kv-val" id="tx-conf-val">Rp 0</div>
+            </div>
+            <div class="kv-item">
+              <div class="data-label">Selisih / Koreksi Audit</div>
+              <div class="kv-val metric-delta-neg" id="tx-diff-val">-Rp 450.000.000</div>
+            </div>
+            <div class="kv-item">
+              <div class="data-label">Asersi Audit (Ch. 16)</div>
+              <div class="kv-val" id="tx-assertion-val" style="color: var(--primary);">Existence / Occurrence</div>
+            </div>
+          </div>
+
+          <div class="callout-block is-fault" id="tx-finding-callout">
+            <div class="data-label">Kondisi &amp; Prosedur Pembuktian</div>
+            <p id="tx-finding-desc" style="font-size: 0.875rem; margin-top: var(--space-xs);"></p>
+          </div>
+
+          <div class="callout-block">
+            <div class="data-label">AJE Terkait &amp; Rekomendasi Pengendalian (COSO / SA 265)</div>
+            <p id="tx-rec-desc" style="font-size: 0.875rem; margin-top: var(--space-xs);"></p>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); padding-top: var(--space-sm); border-top: var(--hairline);">
+            <span class="data-label" id="tx-aje-state-label">STATUS AJE: AKTIF</span>
+            <button type="button" class="btn btn-primary btn-sm" id="tx-toggle-aje-btn" onclick="toggleSelectedTxAJE()">
+              Nonaktifkan AJE Terkait
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SA 320 MATERIALITY DIAL + AJE 1-6 RECONCILIATION -->
+    <section class="split-materiality" aria-label="Indikator Materialitas SA 320 dan Jadwal AJE">
+      <!-- MATERIALITY DIAL PANEL -->
+      <div class="panel">
+        <span class="data-label">Indikator Ambang Batas SA 320</span>
+        <h2 class="section-heading" style="margin-top: var(--space-xs);">Dial Materialitas &amp; Sensitivitas</h2>
+        <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+          Mengukur sisa salah saji bruto Piutang Usaha yang belum dikoreksi terhadap batas <em>Planning Materiality</em> (PM) dan <em>Tolerable Error</em> (TE).
+        </p>
+
+        <div class="dial-wrap" style="margin-top: var(--space-md);">
+          <svg class="dial-svg" viewBox="0 0 320 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dial indikator materialitas SA 320">
+            <!-- Dial track background arcs (center 160, 160, radius 115, -180deg to 0deg) -->
+            <!-- Zone 1: SUM (0 to 5% of scale -> -180 to -171) -->
+            <path d="M 45 160 A 115 115 0 0 1 115 54" fill="none" stroke="var(--tertiary)" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+            <!-- Zone 2: Below TE -->
+            <path d="M 115 54 A 115 115 0 0 1 205 54" fill="none" stroke="var(--data-3)" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+            <!-- Zone 3: TE to PM and Above -->
+            <path d="M 205 54 A 115 115 0 0 1 275 160" fill="none" stroke="var(--error)" stroke-width="18" stroke-linecap="butt" opacity="0.88"/>
+
+            <!-- Inner scale ring -->
+            <path d="M 62 160 A 98 98 0 0 1 258 160" fill="none" stroke="var(--outline-variant)" stroke-width="1"/>
+
+            <!-- Tick labels -->
+            <text x="36" y="178" class="iso-sublabel" text-anchor="middle">Rp 0</text>
+            <text x="108" y="38" class="iso-sublabel" text-anchor="middle" id="dial-tick-te">TE 166,5M</text>
+            <text x="212" y="38" class="iso-sublabel" text-anchor="middle" id="dial-tick-pm">PM 277,5M</text>
+            <text x="284" y="178" class="iso-sublabel" text-anchor="middle">1.220M+</text>
+
+            <!-- Needle rotated around (160,160); 0deg = left (-90 from vertical), 180deg = right (+90 from vertical) -->
+            <g id="dial-needle" class="dial-needle-group" transform="rotate(-90 160 160)">
+              <polygon points="156,160 160,52 164,160" fill="var(--on-surface)"/>
+              <circle cx="160" cy="160" r="9" fill="var(--primary)" stroke="var(--background)" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <div class="dial-readout">
+            <div class="data-label">Salah Saji Bruto Belum Dikoreksi</div>
+            <div class="metric-value" id="dial-unadjusted-val" style="margin-top: 2px;">Rp 0</div>
+            <div id="dial-zone-badge" style="margin-top: var(--space-xs);">
+              <span class="status-chip chip-sage">ZONA AMAN (&lt; SUM Rp 8,33 Jt)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Threshold Readouts -->
+        <div class="kv-grid" style="margin-top: var(--space-md);">
+          <div class="kv-item">
+            <div class="data-label">Planning Materiality (PM)</div>
+            <div class="kv-val" id="mat-pm-val" style="color: var(--error);">Rp 277.500.000</div>
+          </div>
+          <div class="kv-item">
+            <div class="data-label">Tolerable Error (TE)</div>
+            <div class="kv-val" id="mat-te-val" style="color: var(--warning);">Rp 166.500.000</div>
+          </div>
+          <div class="kv-item">
+            <div class="data-label">SUM (5% &times; TE)</div>
+            <div class="kv-val" id="mat-sum-val" style="color: var(--tertiary);">Rp 8.325.000</div>
+          </div>
+          <div class="kv-item">
+            <div class="data-label">Basis Total Aset Pre</div>
+            <div class="kv-val">Rp 18.500.000.000</div>
+          </div>
+        </div>
+
+        <!-- Sensitivity Controls (Dedicated handlers for slider & number) -->
+        <div class="well" style="margin-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-pm-pct">Persentase PM (% dari Total Aset)</label>
+              <input type="range" id="slider-pm-pct" min="0.5" max="3.0" step="0.1" value="1.5" oninput="syncPmFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-pm-pct">Nilai (%)</label>
+              <input type="number" id="num-pm-pct" class="num-input" min="0.5" max="3.0" step="0.1" value="1.5" oninput="syncPmFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-te-pct">Rasio TE (% dari PM)</label>
+              <input type="range" id="slider-te-pct" min="50" max="75" step="5" value="60" oninput="syncTeFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-te-pct">Rasio (%)</label>
+              <input type="number" id="num-te-pct" class="num-input" min="50" max="75" step="5" value="60" oninput="syncTeFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AJE 1-6 RECONCILIATION TABLE -->
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="data-label">Schedule of Proposed Adjusting Journal Entries &middot; B.160</span>
+            <h2 class="section-heading" style="margin-top: var(--space-xs);">Rekonsiliasi Jurnal Penyesuaian Audit (AJE 1–6)</h2>
+          </div>
+          <span class="status-chip chip-sage" id="aje-balance-chip">SEIMBANG &middot; Rp 1.679.600.000</span>
+        </div>
+
+        <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+          Centang atau batalkan setiap jurnal usulan untuk mengamati dampak langsung terhadap saldo Piutang Usaha, Persediaan, Laba Bersih, dan jarum materialitas SA 320.
+        </p>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Aktif</th>
+                <th>No / Ref</th>
+                <th>Akun Debet &amp; Kredit</th>
+                <th class="num">Debet (Rp)</th>
+                <th class="num">Kredit (Rp)</th>
+                <th>Acuan SAK / Asersi</th>
+              </tr>
+            </thead>
+            <tbody id="aje-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="mono">TOTAL USULAN JURNAL PENYESUAIAN AKTIF</td>
+                <td class="num" id="aje-total-dr">1.679.600.000</td>
+                <td class="num" id="aje-total-cr">1.679.600.000</td>
+                <td id="aje-match-status" class="mono" style="color: var(--tertiary);">BALANCED</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FINANCIAL TELEMETRY + SUB-LEDGER & AGING -->
+    <section class="panel" aria-labelledby="sec3-title">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div>
+          <span class="data-label">Telemetri Saldo Keuangan &amp; Kertas Kerja Pendukung</span>
+          <h2 class="section-heading" id="sec3-title" style="margin-top: var(--space-xs);">
+            Komparasi Pre-Audit vs Simulasi vs Audited Final &amp; Buku Pembantu
+          </h2>
+        </div>
+        <div class="view-tabs" role="tablist" aria-label="Pilih Tampilan Data Audit">
+          <button type="button" class="btn btn-sm is-active" id="tab-fs" onclick="switchDataTab('fs')">Neraca &amp; Laba Rugi</button>
+          <button type="button" class="btn btn-sm" id="tab-aging" onclick="switchDataTab('aging')">Matriks Umur SA 540</button>
+          <button type="button" class="btn btn-sm" id="tab-subledger" onclick="switchDataTab('subledger')">14 Debitur &amp; Konfirmasi SA 505</button>
+          <button type="button" class="btn btn-sm" id="tab-assertions" onclick="switchDataTab('assertions')">8 Asersi Audit (Ch. 16)</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: FINANCIAL STATEMENTS TELEMETRY -->
+      <div id="view-fs">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <button type="button" class="btn btn-sm is-active" data-fsfilter="all" onclick="setFsFilter('all')">Semua Pos</button>
+          <button type="button" class="btn btn-sm" data-fsfilter="bs" onclick="setFsFilter('bs')">Neraca (Aset)</button>
+          <button type="button" class="btn btn-sm" data-fsfilter="is" onclick="setFsFilter('is')">Laba Rugi</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Pos Laporan Keuangan</th>
+                <th class="num">Pre-Audit (Rp)</th>
+                <th class="num">Koreksi Aktif (Rp)</th>
+                <th class="num">Saldo Simulasi (Rp)</th>
+                <th class="num">Audited Final (Rp)</th>
+                <th style="min-width: 130px;">Deviasi vs Pre</th>
+              </tr>
+            </thead>
+            <tbody id="fs-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: AGING MATRIX SA 540 -->
+      <div id="view-aging" style="display: none;">
+        <div class="well" style="margin-bottom: var(--space-md); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md);">
+          <div>
+            <div class="data-label">Evaluasi Kewajaran Cadangan Kerugian Piutang (SA 540 / PSAK 71)</div>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 2px;">
+              Saldo CKP Pre-Audit Rp 138,5 Jt tergerus hapus buku PT SUG (AJE-5: Dr Rp 160 Jt) menjadi defisit debet Rp 21,5 Jt, sehingga AJE-6 membukukan beban penyesuaian Rp 242,6 Jt guna mencapai saldo akhir CKP Audited Rp 221,1 Jt (selisih cadangan neto +Rp 82,6 Jt).
+            </p>
+          </div>
+          <span class="status-chip chip-amber">Cadangan Matriks Aging: Rp 207.500.000</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori Umur Piutang</th>
+                <th class="num">Saldo Pre-Audit (Rp)</th>
+                <th class="num">Koreksi AJE (Rp)</th>
+                <th class="num">Saldo Audited (Rp)</th>
+                <th class="num">% Klien</th>
+                <th class="num">% Auditor</th>
+                <th class="num">CKP Klien (Rp)</th>
+                <th class="num">CKP Wajar Auditor (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="aging-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUB-LEDGER 14 DEBITUR & SA 505 -->
+      <div id="view-subledger" style="display: none;">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: end; margin-bottom: var(--space-md);">
+          <div class="field-group" style="flex: 1 1 240px;">
+            <label class="field-label" for="subledger-search">Cari Debitur atau Kode</label>
+            <input type="text" id="subledger-search" class="search-input" placeholder="Ketik nama debitur atau CUST-..." oninput="renderSubledger()">
+          </div>
+          <div class="field-group" style="flex: 0 1 240px;">
+            <label class="field-label" for="subledger-filter">Filter Hasil Audit SA 505</label>
+            <select id="subledger-filter" class="select-input" onchange="renderSubledger()">
+              <option value="all">Semua 14 Debitur</option>
+              <option value="aje">Terdapat Koreksi AJE (5 Debitur)</option>
+              <option value="match">Konfirmasi Cocok (5 Debitur)</option>
+              <option value="alt">Prosedur Alternatif (Nonresponse)</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Pelanggan</th>
+                <th class="num">Saldo Pre-Audit (Rp)</th>
+                <th class="num">Koreksi AJE (Rp)</th>
+                <th class="num">Saldo Audited (Rp)</th>
+                <th>Hasil Konfirmasi / Catatan Audit</th>
+              </tr>
+            </thead>
+            <tbody id="subledger-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: 8 BALANCE-RELATED AUDIT OBJECTIVES -->
+      <div id="view-assertions" style="display: none;">
+        <div class="assertion-grid" id="assertions-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="source-footer">
+      <span>Sumber: KKP B.160-MASTER PT Cahaya Makmur Distribusi (KAP Rekso, Tanubrata &amp; Rekan) &middot; Laporan Keuangan &amp; Sub-Ledger Ch. 16 &middot; Arens, Elder, Beasley, Hogan (<em>Auditing and Assurance Services</em>, Ed. 18, Bab 8, 10, 14 &amp; 16).</span>
+      <span class="mono">SA 320 &middot; SA 505 &middot; SA 540 &middot; PSAK 72 &middot; PSAK 71</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL — Grounded strictly in KKP B160, Paket Lengkap Artefak,
+    // Laporan Keuangan & Ledger, and E-Book Audit (Arens 18e Ch. 14 & 16)
+    // =========================================================================
+
+    const TX_CASES = [
+      {
+        id: `tx1`,
+        code: `F-903`,
+        ref: `KKP B.160/1 · CUST-003`,
+        title: `Faktur F-903 — Penjualan Fiktif PT Sinar Utama`,
+        station: 2,
+        pipeIds: [`rig-flow-12`, `rig-flow-23`],
+        severityChip: `SALAH SAJI MATERIAL`,
+        severityClass: `chip-error`,
+        preVal: 450000000,
+        confVal: 0,
+        diffVal: -450000000,
+        assertion: `Existence & Occurrence`,
+        finding: `Faktur F-903 tertanggal 28 Desember 2025 senilai Rp 450.000.000 dibukukan pada Jurnal Penjualan, namun konfirmasi positif SA 505 dari PT Sinar Utama kembali sebesar Rp 0. Pemeriksaan fisik tidak menemukan Bill of Lading (BOL) maupun surat jalan gudang.`,
+        recommendation: `AJE-1 membalik Penjualan Usaha (401) dan Piutang Usaha (102) sebesar Rp 450.000.000 (PSAK 72). Rekomendasi COSO/SA 265: terapkan system-lock pada modul ERP agar faktur tidak dapat diterbitkan sebelum nomor BOL gudang tervalidasi.`,
+        ajeIds: [`AJE-1`]
+      },
+      {
+        id: `tx2`,
+        code: `F-904 / CM-108`,
+        ref: `KKP B.160/3 · CUST-004`,
+        title: `Faktur F-904 / Retur CM-108 — Kelebihan Tagih PT Mega Konstruksi`,
+        station: 3,
+        pipeIds: [`rig-flow-23`, `rig-flow-34`],
+        severityChip: `OVERBILLING / RETUR`,
+        severityClass: `chip-amber`,
+        preVal: 550000000,
+        confVal: 400000000,
+        diffVal: -150000000,
+        assertion: `Completeness & Accuracy`,
+        finding: `Pada bagian tagihan yang dikonfirmasi sebesar Rp 350.000.000 (dari total buku Rp 550.000.000), debitur PT Mega Konstruksi mengonfirmasi saldo Rp 200.000.000 (selisih lebih tagih Rp 150.000.000). Retur barang fisik telah diterima gudang pada 29 Des 2025, tetapi Credit Memo CM-108 belum dibukukan.`,
+        recommendation: `AJE-3 mengakui Retur & Pengurangan Penjualan (402) Rp 150.000.000 terhadap Piutang Usaha (102) sesuai PSAK 72. Wajibkan penomoran berurutan prenumbered credit memo dan rekonsiliasi laporan penerimaan retur harian ke bagian akuntansi.`,
+        ajeIds: [`AJE-3`]
+      },
+      {
+        id: `tx3`,
+        code: `F-905`,
+        ref: `KKP B.160/2 · CUST-002`,
+        title: `Faktur F-905 — Pisah Batas Prematur CV Bintang Timur`,
+        station: 2,
+        pipeIds: [`rig-flow-23`, `rig-flow-34`],
+        severityChip: `CUTOFF ERROR`,
+        severityClass: `chip-error`,
+        preVal: 310000000,
+        confVal: 0,
+        diffVal: -310000000,
+        assertion: `Cutoff & Existence`,
+        finding: `Faktur F-905 senilai Rp 310.000.000 (HPP Rp 217.000.000 untuk 200 unit Smart LED TV 43" SKU-TV43 @ Rp 1.085.000) diakui per 31 Des 2025. Uji fisik gudang dan BOL membuktikan barang masih berada di gudang akhir tahun dan baru dikirim fisik 3 Januari 2026.`,
+        recommendation: `AJE-2a mengeliminasi Penjualan & Piutang Rp 310.000.000 (PSAK 72), sementara AJE-2b mengembalikan Persediaan Barang Dagang (104) dan mengurangi HPP (501) sebesar Rp 217.000.000 (PSAK 14 / IAS 2).`,
+        ajeIds: [`AJE-2a`, `AJE-2b`]
+      },
+      {
+        id: `tx4`,
+        code: `GIRO-1231`,
+        ref: `KKP B.160/4 · CUST-001`,
+        title: `Setoran Giro Ditahan / Risiko Lapping — Toko Elektro Jaya`,
+        station: 4,
+        pipeIds: [`rig-flow-34`, `rig-flow-45`],
+        severityChip: `TIMING / ANTI-LAPPING`,
+        severityClass: `chip-amber`,
+        preVal: 500000000,
+        confVal: 350000000,
+        diffVal: -150000000,
+        assertion: `Cutoff (Cash Receipts)`,
+        finding: `Saldo buku Toko Elektro Jaya Rp 500.000.000 (termasuk F-901 Rp 150 Jt), sedangkan konfirmasi debitur sebesar Rp 350.000.000. Pemeriksaan kasir dan bukti giro menunjukkan pembayaran Rp 150.000.000 diterima kasir 31 Des 2025 namun ditahan/terlambat setor (pola kerentanan lapping pada Ch. 10 & 16).`,
+        recommendation: `AJE-4 mendebet Kas di Bank (101) dan mengkredit Piutang Usaha (102) sebesar Rp 150.000.000 (PSAK 1 / SA 500). Terapkan pemisahan tugas ketat antara penerima kas/giro, penyetoran bank harian, dan pencatat buku pembantu piutang.`,
+        ajeIds: [`AJE-4`]
+      },
+      {
+        id: `tx5`,
+        code: `PAILIT-CKP`,
+        ref: `KKP B.160/5–6 · CUST-011`,
+        title: `Hapus Buku Piutang Pailit PT SUG & Cadangan Aging SA 540`,
+        station: 5,
+        pipeIds: [`rig-flow-45`, `rig-flow-51`],
+        severityChip: `REALIZABLE VALUE`,
+        severityClass: `chip-error`,
+        preVal: 160000000,
+        confVal: 0,
+        diffVal: -160000000,
+        assertion: `Realizable Value & Valuation`,
+        finding: `Piutang PT Sinar Utama Graha (Rp 160.000.000, umur >90 hari) telah diputus pailit Pengadilan Niaga sejak November 2025 tetapi belum dihapusbuku. Selain itu, klien mencadangkan CKP Pre-Audit hanya Rp 138,5 Jt (tarif 5% untuk 61–90h & 10% untuk >90h) dibanding tarif wajar auditor SA 540 (8% dan 35%).`,
+        recommendation: `AJE-5 menghapus buku PT SUG Rp 160.000.000 (Dr CKP / Cr Piutang). AJE-6 menyesuaikan Beban Kerugian Piutang Rp 242.600.000 sehingga saldo akhir CKP Audited mencapai (Rp 221.100.000) sesuai PSAK 71 & SA 540.`,
+        ajeIds: [`AJE-5`, `AJE-6`]
+      },
+      {
+        id: `tx6`,
+        code: `ALT-SA505`,
+        ref: `SA 505 Prosedur Alternatif · CUST-005`,
+        title: `Benchmark Terverifikasi — PT Multi Mandiri Jaya (Nonresponse)`,
+        station: 5,
+        pipeIds: [`rig-flow-12`, `rig-flow-45`],
+        severityChip: `TERVERIFIKASI SAH`,
+        severityClass: `chip-sage`,
+        preVal: 280000000,
+        confVal: 280000000,
+        diffVal: 0,
+        assertion: `Existence & Rights`,
+        finding: `Dua kali pengiriman konfirmasi positif kepada PT Multi Mandiri Jaya (Rp 280.000.000) tidak mendapat balasan. Sesuai SA 505, auditor mengeksekusi prosedur alternatif dengan memeriksa penerimaan kas setelah tanggal neraca (subsequent cash receipt transfer BCA 12 Januari 2026 Rp 280.000.000), PO, dan BOL fisik.`,
+        recommendation: `Tidak diperlukan jurnal penyesuaian (Rp 0). Asersi Existence dan Valuation terkonfirmasi sah melalui bukti eksternal bank pasca-neraca dan dokumen pengiriman.`,
+        ajeIds: []
+      }
+    ];
+
+    const AJE_LIST = [
+      {
+        id: `AJE-1`,
+        ref: `B.160/1`,
+        drAccount: `401 · Penjualan Usaha`,
+        crAccount: `102 · Piutang Usaha`,
+        desc: `Eliminasi penjualan fiktif tanpa BOL fisik (F-903 PT Sinar Utama)`,
+        amount: 450000000,
+        standard: `PSAK 72 / Existence`,
+        arReduction: 450000000,
+        active: true
+      },
+      {
+        id: `AJE-2a`,
+        ref: `B.160/2`,
+        drAccount: `401 · Penjualan Usaha`,
+        crAccount: `102 · Piutang Usaha`,
+        desc: `Eliminasi cutoff penjualan prematur fisik 3 Jan 2026 (F-905 CV Bintang Timur)`,
+        amount: 310000000,
+        standard: `PSAK 72 / Cutoff`,
+        arReduction: 310000000,
+        active: true
+      },
+      {
+        id: `AJE-2b`,
+        ref: `B.160/2`,
+        drAccount: `104 · Persediaan Barang Dagang`,
+        crAccount: `501 · Harga Pokok Penjualan`,
+        desc: `Pengembalian persediaan 200 unit LED TV belum keluar gudang per 31 Des 2025`,
+        amount: 217000000,
+        standard: `PSAK 14 / Existence`,
+        arReduction: 0,
+        active: true
+      },
+      {
+        id: `AJE-3`,
+        ref: `B.160/3`,
+        drAccount: `402 · Retur & Pengurangan Penjualan`,
+        crAccount: `102 · Piutang Usaha`,
+        desc: `Pencatatan Credit Memo CM-108 retur barang 29 Des 2025 (PT Mega Konstruksi)`,
+        amount: 150000000,
+        standard: `PSAK 72 / Completeness`,
+        arReduction: 150000000,
+        active: true
+      },
+      {
+        id: `AJE-4`,
+        ref: `B.160/4`,
+        drAccount: `101 · Kas di Bank`,
+        crAccount: `102 · Piutang Usaha`,
+        desc: `Pencatatan setoran giro diterima kasir 31 Des 2025 (Toko Elektro Jaya)`,
+        amount: 150000000,
+        standard: `PSAK 1 / Cash Cutoff`,
+        arReduction: 150000000,
+        active: true
+      },
+      {
+        id: `AJE-5`,
+        ref: `B.160/5`,
+        drAccount: `103 · Cadangan Kerugian Piutang`,
+        crAccount: `102 · Piutang Usaha`,
+        desc: `Hapus buku piutang debitur pailit Pengadilan Niaga (PT Sinar Utama Graha)`,
+        amount: 160000000,
+        standard: `SA 540 / Write-off`,
+        arReduction: 160000000,
+        active: true
+      },
+      {
+        id: `AJE-6`,
+        ref: `B.160/6`,
+        drAccount: `503 · Beban Kerugian Piutang`,
+        crAccount: `103 · Cadangan Kerugian Piutang`,
+        desc: `Penyesuaian saldo akhir cadangan wajar auditor berbasis matriks umur piutang`,
+        amount: 242600000,
+        standard: `PSAK 71 / Realizable Value`,
+        arReduction: 0,
+        active: true
+      }
+    ];
+
+    const AGING_MATRIX = [
+      { bucket: `0 – 30 Hari`, pre: 2650000000, adj: -910000000, audited: 1740000000, pctClient: `1,0%`, pctAudit: `1,0%`, ckpClient: 17400000, ckpAudit: 17400000 },
+      { bucket: `31 – 60 Hari`, pre: 1100000000, adj: -150000000, audited: 950000000, pctClient: `3,0%`, pctAudit: `3,0%`, ckpClient: 28500000, ckpAudit: 28500000 },
+      { bucket: `61 – 90 Hari`, pre: 620000000, adj: 0, audited: 620000000, pctClient: `5,0%`, pctAudit: `8,0%`, ckpClient: 31000000, ckpAudit: 49600000 },
+      { bucket: `> 90 Hari (Aktif)`, pre: 320000000, adj: 0, audited: 320000000, pctClient: `10,0%`, pctAudit: `35,0%`, ckpClient: 32000000, ckpAudit: 112000000 },
+      { bucket: `Pailit (PT Sinar Utama Graha)`, pre: 160000000, adj: -160000000, audited: 0, pctClient: `10,0%`, pctAudit: `100% (WO)`, ckpClient: 0, ckpAudit: 0 }
+    ];
+
+    const SUBLEDGER_14 = [
+      { code: `CUST-001`, name: `Toko Elektro Jaya`, pre: 500000000, adj: -150000000, audited: 350000000, cat: `aje`, txId: `tx4`, note: `AJE-4: Setoran giro Rp 150M diterima kasir 31 Des 2025` },
+      { code: `CUST-002`, name: `CV Bintang Timur`, pre: 460000000, adj: -310000000, audited: 150000000, cat: `aje`, txId: `tx3`, note: `AJE-2a: F-905 barang dikirim fisik 3 Jan 2026 (Cutoff)` },
+      { code: `CUST-003`, name: `PT Sinar Utama`, pre: 450000000, adj: -450000000, audited: 0, cat: `aje`, txId: `tx1`, note: `AJE-1: F-903 penjualan fiktif tanpa BOL (Existence)` },
+      { code: `CUST-004`, name: `PT Mega Konstruksi`, pre: 550000000, adj: -150000000, audited: 400000000, cat: `aje`, txId: `tx2`, note: `AJE-3: Retur fisik 29 Des belum dicatat Credit Memo CM-108` },
+      { code: `CUST-005`, name: `PT Multi Mandiri Jaya`, pre: 280000000, adj: 0, audited: 280000000, cat: `alt`, txId: `tx6`, note: `Nonresponse: Terverifikasi subsequent cash BCA 12 Jan 2026 Rp 280M` },
+      { code: `CUST-006`, name: `CV Pratama Mandiri`, pre: 400000000, adj: 0, audited: 400000000, cat: `match`, txId: ``, note: `Konfirmasi positif cocok tanpa selisih (Verified)` },
+      { code: `CUST-007`, name: `PT Adi Karya Teknik`, pre: 350000000, adj: 0, audited: 350000000, cat: `match`, txId: ``, note: `Konfirmasi positif cocok tanpa selisih (Verified)` },
+      { code: `CUST-008`, name: `Toko Logam Jaya`, pre: 420000000, adj: 0, audited: 420000000, cat: `match`, txId: ``, note: `Konfirmasi positif cocok tanpa selisih (Verified)` },
+      { code: `CUST-009`, name: `CV Mitra Sejahtera`, pre: 400000000, adj: 0, audited: 400000000, cat: `match`, txId: ``, note: `Konfirmasi positif cocok tanpa selisih (Verified)` },
+      { code: `CUST-010`, name: `PT Retail Sentrosa`, pre: 360000000, adj: 0, audited: 360000000, cat: `match`, txId: ``, note: `Konfirmasi positif cocok tanpa selisih (Verified)` },
+      { code: `CUST-011`, name: `PT Sinar Utama Graha`, pre: 160000000, adj: -160000000, audited: 0, cat: `aje`, txId: `tx5`, note: `AJE-5: Diputus pailit Pengadilan Niaga Nov 2025 (Hapus Buku)` },
+      { code: `CUST-012`, name: `Debitur Lain-lain (>90h)`, pre: 320000000, adj: 0, audited: 320000000, cat: `other`, txId: `tx5`, note: `Ditinjau individual SA 540, estimasi cadangan wajar 35%` },
+      { code: `CUST-013`, name: `Debitur Lain-lain (61–90h)`, pre: 100000000, adj: 0, audited: 100000000, cat: `other`, txId: `tx5`, note: `Kelompok umur 61–90 hari, estimasi cadangan wajar 8%` },
+      { code: `CUST-014`, name: `Debitur Lain-lain (31–60h)`, pre: 100000000, adj: 0, audited: 100000000, cat: `other`, txId: `tx5`, note: `Kelompok umur 31–60 hari, estimasi cadangan wajar 3%` }
+    ];
+
+    const AUDIT_ASSERTIONS = [
+      { code: `01`, name: `Detail Tie-in`, status: `cocok`, text: `Buku pembantu 14 debitur berjumlah Rp 4.850.000.000 cocok dengan saldo kontrol Buku Besar (102) Pre-Audit maupun Rp 3.630.000.000 Audited.` },
+      { code: `02`, name: `Existence`, status: `temuan`, text: `Terlanggar pada Faktur F-903 PT Sinar Utama (Rp 450 Jt fiktif tanpa BOL) dan F-905 CV Bintang Timur (Rp 310 Jt). PT Multi Mandiri Jaya sah via subsequent cash.` },
+      { code: `03`, name: `Completeness`, status: `temuan`, text: `Retur barang PT Mega Konstruksi tanggal 29 Des 2025 (CM-108 Rp 150 Jt) tidak dicatat sebelum tutup buku sehingga saldo piutang lebih saji.` },
+      { code: `04`, name: `Accuracy`, status: `temuan`, text: `Tagihan berlebih kepada PT Mega Konstruksi dan akurasi alokasi persediaan SKU-TV43 (200 unit x Rp 1.085.000 = Rp 217 Jt) dikoreksi lewat AJE-2b & AJE-3.` },
+      { code: `05`, name: `Cutoff`, status: `temuan`, text: `Kegagalan pisah batas penjualan F-905 (kirim 3 Jan 2026) serta cash cutoff setoran giro Toko Elektro Jaya 31 Des 2025 (Rp 150 Jt).` },
+      { code: `06`, name: `Realizable Value`, status: `temuan`, text: `Piutang pailit PT SUG Rp 160 Jt belum dihapusbuku dan tarif CKP klien untuk umur 61–90h & >90h terlalu rendah (kurang cadangan netto Rp 82,6 Jt).` },
+      { code: `07`, name: `Rights`, status: `cocok`, text: `Tidak ditemukan penjaminan atau anjak piutang atas seluruh sisa saldo Rp 3.630.000.000; hak klaim penuh milik PT CMD.` },
+      { code: `08`, name: `Presentation & Disclosure`, status: `temuan`, text: `Pemisahan pos Retur Penjualan (402) Rp 150 Jt dan penyajian Piutang Neto Rp 3.408.900.000 (Bruto 3.630M - CKP 221,1M) pada catatan atas laporan keuangan.` }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let appState = {
+      selectedTxId: `tx1`,
+      rigMode: `anomaly`,
+      waterfallMetric: `ar`,
+      activeScenario: `audited`,
+      pmPct: 1.5,
+      tePct: 60,
+      activeAJEs: {
+        'AJE-1': true,
+        'AJE-2a': true,
+        'AJE-2b': true,
+        'AJE-3': true,
+        'AJE-4': true,
+        'AJE-5': true,
+        'AJE-6': true
+      },
+      dataTab: `fs`,
+      fsFilter: `all`,
+      subledgerFilter: `all`,
+      subledgerSearch: ``
+    };
+
+    const TOTAL_ASSETS_PRE = 18500000000;
+    const TOTAL_AR_MISSTATEMENT = 1220000000;
+
+    function formatRp(num, withParensForNeg) {
+      const absVal = Math.abs(Math.round(num));
+      const formatted = absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, `.`);
+      if (num < 0) {
+        return withParensForNeg ? `(Rp ${formatted})` : `-Rp ${formatted}`;
+      }
+      return `Rp ${formatted}`;
+    }
+
+    function formatPlainNum(num) {
+      const absVal = Math.abs(Math.round(num));
+      return absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, `.`);
+    }
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(appState).catch(function() {});
+      }
+    }
+
+    // =========================================================================
+    // COMPUTATIONS
+    // =========================================================================
+    function computeMetrics() {
+      const isActive = function(id) { return Boolean(appState.activeAJEs[id]); };
+
+      const aje1 = isActive(`AJE-1`) ? 450000000 : 0;
+      const aje2a = isActive(`AJE-2a`) ? 310000000 : 0;
+      const aje2b = isActive(`AJE-2b`) ? 217000000 : 0;
+      const aje3 = isActive(`AJE-3`) ? 150000000 : 0;
+      const aje4 = isActive(`AJE-4`) ? 150000000 : 0;
+      const aje5 = isActive(`AJE-5`) ? 160000000 : 0;
+      const aje6 = isActive(`AJE-6`) ? 242600000 : 0;
+
+      const kas = 1450000000 + aje4;
+      const arGross = 4850000000 - aje1 - aje2a - aje3 - aje4 - aje5;
+      // CKP is negative credit balance (-138.5M)
+      const ckp = -138500000 + aje5 - aje6;
+      const inv = 3200000000 + aje2b;
+      const otherCurr = 850000000;
+      const totalCurrAssets = kas + arGross + ckp + inv + otherCurr;
+      const totalNonCurrAssets = 8288500000;
+      const totalAssets = totalCurrAssets + totalNonCurrAssets;
+
+      const salesGross = 12500000000 - aje1 - aje2a;
+      const salesReturn = aje3;
+      const salesNet = salesGross - salesReturn;
+      const hpp = 8750000000 - aje2b;
+      const badDebtExp = 45000000 + aje6;
+      const netIncome = 1420000000 - (aje1 + aje2a + aje3 + aje6) + aje2b;
+
+      const unadjustedAR = TOTAL_AR_MISSTATEMENT - (aje1 + aje2a + aje3 + aje4 + aje5);
+      const ckpShortfallRemaining = isActive(`AJE-6`) ? 0 : 82600000;
+      const totalUnadjustedCombined = unadjustedAR + ckpShortfallRemaining;
+
+      const pm = Math.round(TOTAL_ASSETS_PRE * (appState.pmPct / 100));
+      const te = Math.round(pm * (appState.tePct / 100));
+      const sum = Math.round(te * 0.05);
+
+      return {
+        kas, arGross, ckp, inv, otherCurr, totalCurrAssets, totalAssets,
+        salesGross, salesReturn, salesNet, hpp, badDebtExp, netIncome,
+        unadjustedAR, ckpShortfallRemaining, totalUnadjustedCombined,
+        pm, te, sum,
+        aje1, aje2a, aje2b, aje3, aje4, aje5, aje6
+      };
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      const m = computeMetrics();
+      renderKPIs(m);
+      renderOpinionBanner(m);
+      renderExecutiveDashboard(m);
+      renderRig(m);
+      renderTxInspector();
+      renderMaterialityDial(m);
+      renderAJETable();
+      renderFinancialStatements(m);
+      renderAgingTable();
+      renderSubledger();
+      renderAssertions();
+    }
+
+    function renderExecutiveDashboard(m) {
+      // 1. Update Financial Ratios (SA 520 Analytical Procedures)
+      const dso = m.salesNet > 0 ? (m.arGross / m.salesNet) * 365 : 0;
+      const art = m.arGross > 0 ? m.salesNet / m.arGross : 0;
+      const ckpRatio = m.arGross > 0 ? (Math.abs(m.ckp) / m.arGross) * 100 : 0;
+      const npm = m.salesNet > 0 ? (m.netIncome / m.salesNet) * 100 : 0;
+      const nrv = m.arGross + m.ckp; // ckp is negative
+
+      const setTxt = function(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt(`ratio-dso-sim`, `${dso.toFixed(1).replace(`.`, `,`)} Hari`);
+      setTxt(`ratio-art-sim`, `${art.toFixed(2).replace(`.`, `,`)}x`);
+      setTxt(`ratio-ckp-sim`, `${ckpRatio.toFixed(2).replace(`.`, `,`)}%`);
+      setTxt(`ratio-npm-sim`, `${npm.toFixed(2).replace(`.`, `,`)}%`);
+      setTxt(`ratio-nrv-sim`, `Rp ${(nrv / 1000000000).toFixed(2).replace(`.`, `,`)} M`);
+
+      // 2. Render Waterfall Bridge SVG
+      renderWaterfallChart(m);
+
+      // 3. Render Aging Exposure Visual Bars
+      renderAgingVisualBars(m);
+
+      // 4. Sync scenario pill active states
+      const scenIds = [`pre`, `cutoff`, `fraud`, `ckp`, `audited`];
+      scenIds.forEach(function(sc) {
+        const btn = document.getElementById(`scen-${sc}`);
+        if (btn) btn.classList.toggle(`is-active`, appState.activeScenario === sc);
+      });
+    }
+
+    function renderWaterfallChart(m) {
+      const svg = document.getElementById(`waterfall-svg`);
+      if (!svg) return;
+
+      const isAr = appState.waterfallMetric === `ar`;
+      const btnAr = document.getElementById(`btn-wf-ar`);
+      const btnNi = document.getElementById(`btn-wf-ni`);
+      if (btnAr) btnAr.classList.toggle(`is-active`, isAr);
+      if (btnNi) btnNi.classList.toggle(`is-active`, !isAr);
+
+      const subEl = document.getElementById(`wf-subtitle`);
+      const chipEl = document.getElementById(`wf-summary-chip`);
+
+      let steps = [];
+      let maxScale = 5200000000;
+
+      if (isAr) {
+        if (subEl) subEl.textContent = `JEMBATAN REKONSILIASI SALDO PIUTANG USAHA BRUTO (102)`;
+        if (chipEl) chipEl.textContent = `Pre 4.850M \u2192 Sim ${(m.arGross / 1000000).toFixed(0)}M`;
+        maxScale = 5200000000;
+        let r = 4850000000;
+        steps.push({ label: `Pre-Audit`, val: r, start: 0, end: r, type: `total`, aje: `` });
+        const arAjes = [
+          { code: `AJE-1`, label: `F-903 Fiktif`, amt: -m.aje1, raw: 450000000 },
+          { code: `AJE-2a`, label: `F-905 Cutoff`, amt: -m.aje2a, raw: 310000000 },
+          { code: `AJE-3`, label: `CM-108 Retur`, amt: -m.aje3, raw: 150000000 },
+          { code: `AJE-4`, label: `Giro Kasir`, amt: -m.aje4, raw: 150000000 },
+          { code: `AJE-5`, label: `Pailit SUG`, amt: -m.aje5, raw: 160000000 }
+        ];
+        arAjes.forEach(function(item) {
+          const next = r + item.amt;
+          steps.push({
+            label: item.code,
+            sub: item.label,
+            val: item.amt,
+            raw: item.raw,
+            start: r,
+            end: next,
+            type: item.amt === 0 ? `inactive` : `neg`,
+            aje: item.code
+          });
+          r = next;
+        });
+        steps.push({ label: `Simulasi`, val: r, start: 0, end: r, type: `final`, aje: `` });
+      } else {
+        if (subEl) subEl.textContent = `JEMBATAN REKONSILIASI LABA BERSIH TAHUN BERJALAN (303)`;
+        if (chipEl) chipEl.textContent = `Pre 1.420M \u2192 Sim ${(m.netIncome / 1000000).toFixed(1)}M`;
+        maxScale = 1600000000;
+        let r = 1420000000;
+        steps.push({ label: `Laba Pre`, val: r, start: 0, end: r, type: `total`, aje: `` });
+        const niAjes = [
+          { code: `AJE-1`, label: `Sales Fiktif`, amt: -m.aje1, raw: 450000000 },
+          { code: `AJE-2a`, label: `Sales Cutoff`, amt: -m.aje2a, raw: 310000000 },
+          { code: `AJE-2b`, label: `Koreksi HPP`, amt: m.aje2b, raw: 217000000 },
+          { code: `AJE-3`, label: `Retur CM-108`, amt: -m.aje3, raw: 150000000 },
+          { code: `AJE-6`, label: `Beban CKP`, amt: -m.aje6, raw: 242600000 }
+        ];
+        niAjes.forEach(function(item) {
+          const next = r + item.amt;
+          steps.push({
+            label: item.code,
+            sub: item.label,
+            val: item.amt,
+            raw: item.raw,
+            start: r,
+            end: next,
+            type: item.amt === 0 ? `inactive` : (item.amt > 0 ? `pos` : `neg`),
+            aje: item.code
+          });
+          r = next;
+        });
+        steps.push({ label: `Laba Sim`, val: r, start: 0, end: r, type: `final`, aje: `` });
+      }
+
+      const chartTop = 28;
+      const chartBottom = 225;
+      const chartH = chartBottom - chartTop;
+      const yFor = function(v) {
+        return chartBottom - (Math.max(0, v) / maxScale) * chartH;
+      };
+
+      let html = `
+        <line x1="40" y1="${chartBottom}" x2="655" y2="${chartBottom}" stroke="var(--outline)" stroke-width="1"/>
+        <line x1="40" y1="${chartTop}" x2="655" y2="${chartTop}" stroke="var(--outline-variant)" stroke-dasharray="4 4" stroke-width="0.8"/>
+        <line x1="40" y1="${(chartTop + chartBottom) / 2}" x2="655" y2="${(chartTop + chartBottom) / 2}" stroke="var(--outline-variant)" stroke-dasharray="4 4" stroke-width="0.8"/>
+      `;
+
+      const colW = 58;
+      const gap = (610 - steps.length * colW) / Math.max(1, steps.length - 1);
+
+      steps.forEach(function(st, idx) {
+        const x = 45 + idx * (colW + gap);
+        const y1 = yFor(Math.max(st.start, st.end));
+        const y2 = yFor(Math.min(st.start, st.end));
+        const barH = Math.max(5, y2 - y1);
+
+        let fill = `var(--data-1)`;
+        if (st.type === `neg`) fill = `var(--error)`;
+        if (st.type === `pos`) fill = `var(--tertiary)`;
+        if (st.type === `final`) fill = `var(--tertiary)`;
+        if (st.type === `inactive`) fill = `var(--outline)`;
+
+        // Connector line to next bar
+        if (idx < steps.length - 1) {
+          const nextX = 45 + (idx + 1) * (colW + gap);
+          const connY = yFor(st.end);
+          html += `<line x1="${x + colW}" y1="${connY}" x2="${nextX}" y2="${connY}" stroke="var(--outline)" stroke-dasharray="3 3" stroke-width="1"/>`;
+        }
+
+        const valM = (st.val / 1000000).toFixed(st.val % 1000000 === 0 ? 0 : 1).replace(`.`, `,`);
+        const displayVal = st.type === `inactive`
+          ? `OFF`
+          : (st.type === `total` || st.type === `final` ? `${valM}M` : `${st.val > 0 ? `+` : ``}${valM}M`);
+
+        const clickAttr = st.aje ? `onclick="toggleAJEFromChart('${st.aje}')"` : ``;
+
+        html += `
+          <g class="wf-bar" ${clickAttr}>
+            <rect x="${x}" y="${y1}" width="${colW}" height="${barH}" rx="4" fill="${fill}"/>
+            <text x="${x + colW / 2}" y="${y1 - 7}" text-anchor="middle" class="iso-label" style="font-size: 9.5px;">${displayVal}</text>
+            <text x="${x + colW / 2}" y="${chartBottom + 18}" text-anchor="middle" class="iso-label" style="font-size: 9.5px;">${st.label}</text>
+            ${st.sub ? `<text x="${x + colW / 2}" y="${chartBottom + 32}" text-anchor="middle" class="iso-sublabel" style="font-size: 8px;">${st.sub}</text>` : ``}
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderAgingVisualBars(m) {
+      const container = document.getElementById(`aging-visual-bars`);
+      const gapChip = document.getElementById(`aging-gap-chip`);
+      if (!container) return;
+
+      if (gapChip) {
+        const gap = Math.abs(m.ckp) - 138500000;
+        gapChip.textContent = gap > 0 ? `Tambahan CKP Netto: +${formatRp(gap)}` : `CKP Klien: Rp 138,5 Jt (Kurang Cadang)`;
+        gapChip.className = m.aje6 > 0 ? `status-chip chip-sage` : `status-chip chip-error`;
+      }
+
+      const b0_30_sim = 2650000000 - m.aje1 - m.aje2a - m.aje3;
+      const b31_60_sim = 1100000000 - m.aje4;
+      const b61_90_sim = 620000000;
+      const b90_sim = 320000000;
+      const bpailit_sim = 160000000 - m.aje5;
+
+      const items = [
+        { label: `0 – 30 Hari (Tarif 1%)`, pre: 2650000000, sim: b0_30_sim },
+        { label: `31 – 60 Hari (Tarif 3%)`, pre: 1100000000, sim: b31_60_sim },
+        { label: `61 – 90 Hari (Klien 5% vs Audit 8%)`, pre: 620000000, sim: b61_90_sim },
+        { label: `> 90 Hari Aktif (Klien 10% vs Audit 35%)`, pre: 320000000, sim: b90_sim },
+        { label: `Debitur Pailit PT SUG (100% Hapus Buku)`, pre: 160000000, sim: bpailit_sim }
+      ];
+
+      const maxVal = 2650000000;
+      let html = ``;
+      items.forEach(function(it) {
+        const preW = (it.pre / maxVal) * 100;
+        const simW = (it.sim / maxVal) * 100;
+        html += `
+          <div class="aging-vis-row">
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;">
+              <span>${it.label}</span>
+              <span class="mono" style="color: var(--primary);">Sim: ${(it.sim / 1000000).toFixed(0)} Jt</span>
+            </div>
+            <div class="dual-bar-group">
+              <span style="color: var(--on-surface-variant);">Pre-Audit</span>
+              <div class="bar-track"><div class="bar-fill-err" style="width: ${preW.toFixed(1)}%; opacity: 0.55;"></div></div>
+              <span style="text-align: right; color: var(--on-surface-variant);">${(it.pre / 1000000).toFixed(0)} Jt</span>
+            </div>
+            <div class="dual-bar-group">
+              <span style="color: var(--tertiary);">Simulasi</span>
+              <div class="bar-track"><div class="bar-fill-sage" style="width: ${simW.toFixed(1)}%;"></div></div>
+              <span style="text-align: right; color: var(--tertiary);">${(it.sim / 1000000).toFixed(0)} Jt</span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setWaterfallMetric(metric) {
+      appState.waterfallMetric = metric;
+      renderWaterfallChart(computeMetrics());
+      persistState();
+    }
+
+    function toggleAJEFromChart(ajeId) {
+      if (!ajeId) return;
+      appState.activeAJEs[ajeId] = !appState.activeAJEs[ajeId];
+      appState.activeScenario = `custom`;
+      renderAll();
+      persistState();
+    }
+
+    function applyScenario(scenName) {
+      appState.activeScenario = scenName;
+      if (scenName === `pre`) {
+        Object.keys(appState.activeAJEs).forEach(function(k) { appState.activeAJEs[k] = false; });
+        appState.rigMode = `anomaly`;
+      } else if (scenName === `cutoff`) {
+        appState.activeAJEs = {
+          'AJE-1': false,
+          'AJE-2a': true,
+          'AJE-2b': true,
+          'AJE-3': false,
+          'AJE-4': true,
+          'AJE-5': false,
+          'AJE-6': false
+        };
+        appState.rigMode = `anomaly`;
+      } else if (scenName === `fraud`) {
+        appState.activeAJEs = {
+          'AJE-1': true,
+          'AJE-2a': false,
+          'AJE-2b': false,
+          'AJE-3': true,
+          'AJE-4': false,
+          'AJE-5': false,
+          'AJE-6': false
+        };
+        appState.rigMode = `anomaly`;
+      } else if (scenName === `ckp`) {
+        appState.activeAJEs = {
+          'AJE-1': false,
+          'AJE-2a': false,
+          'AJE-2b': false,
+          'AJE-3': false,
+          'AJE-4': false,
+          'AJE-5': true,
+          'AJE-6': true
+        };
+        appState.rigMode = `anomaly`;
+      } else {
+        Object.keys(appState.activeAJEs).forEach(function(k) { appState.activeAJEs[k] = true; });
+        appState.rigMode = `reconciled`;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function renderKPIs(m) {
+      const arEl = document.getElementById(`kpi-ar-val`);
+      const arDeltaEl = document.getElementById(`kpi-ar-delta`);
+      if (arEl) arEl.textContent = formatRp(m.arGross);
+      if (arDeltaEl) {
+        const diff = m.arGross - 4850000000;
+        arDeltaEl.textContent = diff === 0 ? `Belum Dikoreksi` : formatRp(diff);
+        arDeltaEl.className = diff === 0 ? `metric-delta-warn` : `metric-delta-neg`;
+      }
+
+      const ckpEl = document.getElementById(`kpi-ckp-val`);
+      const ckpDeltaEl = document.getElementById(`kpi-ckp-delta`);
+      if (ckpEl) ckpEl.textContent = formatRp(m.ckp, true);
+      if (ckpDeltaEl) {
+        const diff = m.ckp - (-138500000);
+        ckpDeltaEl.textContent = diff === 0 ? `Belum Dikoreksi` : `${formatRp(diff)} net`;
+      }
+
+      const salesEl = document.getElementById(`kpi-sales-val`);
+      const salesDeltaEl = document.getElementById(`kpi-sales-delta`);
+      if (salesEl) salesEl.textContent = formatRp(m.salesNet);
+      if (salesDeltaEl) {
+        const diff = m.salesNet - 12500000000;
+        salesDeltaEl.textContent = diff === 0 ? `Belum Dikoreksi` : formatRp(diff);
+      }
+
+      const niEl = document.getElementById(`kpi-ni-val`);
+      const niDeltaEl = document.getElementById(`kpi-ni-delta`);
+      if (niEl) niEl.textContent = formatRp(m.netIncome);
+      if (niDeltaEl) {
+        const diff = m.netIncome - 1420000000;
+        niDeltaEl.textContent = diff === 0 ? `Belum Dikoreksi` : formatRp(diff);
+      }
+    }
+
+    function renderOpinionBanner(m) {
+      const bar = document.getElementById(`opinion-status-bar`);
+      const headline = document.getElementById(`opinion-headline`);
+      const detail = document.getElementById(`opinion-detail`);
+      const chipSlot = document.getElementById(`opinion-chip-slot`);
+      if (!bar || !headline || !detail || !chipSlot) return;
+
+      const allApplied = Object.keys(appState.activeAJEs).every(function(k) { return appState.activeAJEs[k]; });
+      if (allApplied && m.totalUnadjustedCombined <= m.sum) {
+        bar.className = `opinion-bar is-ready`;
+        headline.textContent = `SIAP OPINI WAJAR TANPA PENGECUALIAN (UNMODIFIED OPINION)`;
+        detail.textContent = `Seluruh 6 usulan AJE (Rp 1.679.600.000) telah dibukukan. Saldo Piutang Usaha Neto tersaji wajar sebesar Rp 3.408.900.000 dan sisa salah saji berada di bawah SUM.`;
+        chipSlot.innerHTML = `<span class="status-chip chip-sage">Sisa Salah Saji: Rp 0 (&lt; SUM)</span>`;
+      } else {
+        bar.className = `opinion-bar is-blocked`;
+        const exceedsPM = m.totalUnadjustedCombined > m.pm;
+        headline.textContent = exceedsPM
+          ? `OPINI WAJAR TANPA PENGECUALIAN TERBLOKIR — Salah Saji Melampaui Planning Materiality`
+          : `PERLU PENYESUAIAN TAMBAHAN — Sisa Salah Saji Masih Di Atas Ambang Batas`;
+        detail.textContent = `Terdapat sisa salah saji piutang & cadangan sebesar ${formatRp(m.totalUnadjustedCombined)} dibanding ambang TE (${formatRp(m.te)}) dan PM (${formatRp(m.pm)}).`;
+        chipSlot.innerHTML = `<span class="status-chip chip-error">Sisa Belum Dikoreksi: ${formatRp(m.totalUnadjustedCombined)}</span>`;
+      }
+    }
+
+    function renderRig(m) {
+      const tx = TX_CASES.find(function(t) { return t.id === appState.selectedTxId; }) || TX_CASES[0];
+      const isReconciledMode = appState.rigMode === `reconciled`;
+
+      const btnPre = document.getElementById(`btn-rig-pre`);
+      const btnPost = document.getElementById(`btn-rig-post`);
+      if (btnPre) btnPre.classList.toggle(`is-active`, !isReconciledMode);
+      if (btnPost) btnPost.classList.toggle(`is-active`, isReconciledMode);
+
+      const statusLabel = document.getElementById(`rig-telemetry-status`);
+      const activeBadge = document.getElementById(`rig-active-badge`);
+      const hubAr = document.getElementById(`rig-hub-ar`);
+      const hubStatus = document.getElementById(`rig-hub-status`);
+
+      if (statusLabel) {
+        statusLabel.textContent = isReconciledMode
+          ? `JALUR DIAGNOSTIK: TERKENDALI PASCA-AJE & SYSTEM-LOCK ERP`
+          : `JALUR DIAGNOSTIK: ANOMALI AKTIF (${tx.code} — STASIUN ${tx.station})`;
+      }
+      if (activeBadge) activeBadge.textContent = `PROBE: ${tx.code}`;
+      if (hubAr) hubAr.textContent = formatRp(m.arGross);
+      if (hubStatus) {
+        if (isReconciledMode || m.totalUnadjustedCombined === 0) {
+          hubStatus.textContent = `STATUS: KOREKSI SEIMBANG`;
+          hubStatus.setAttribute(`class`, `iso-badge-text-ok`);
+        } else {
+          hubStatus.textContent = `CONTROL RISK: HIGH`;
+          hubStatus.setAttribute(`class`, `iso-badge-text-err`);
+        }
+      }
+
+      // Highlight stations & pipes
+      for (let i = 1; i <= 5; i++) {
+        const st = document.getElementById(`station-${i}`);
+        if (!st) continue;
+        st.classList.remove(`is-focused`, `is-fault`, `is-reconciled`);
+        if (i === tx.station) st.classList.add(`is-focused`);
+        if (isReconciledMode) {
+          st.classList.add(`is-reconciled`);
+        } else if (i >= 2 && tx.id !== `tx6`) {
+          if (i === tx.station) st.classList.add(`is-fault`);
+        }
+      }
+
+      const allPipes = [`rig-flow-12`, `rig-flow-23`, `rig-flow-34`, `rig-flow-45`, `rig-flow-51`];
+      allPipes.forEach(function(pid) {
+        const p = document.getElementById(pid);
+        if (!p) return;
+        p.classList.remove(`iso-pipe-alert`, `iso-pipe-ok`);
+        if (isReconciledMode || tx.id === `tx6`) {
+          p.classList.add(`iso-pipe-ok`);
+        } else if (tx.pipeIds.indexOf(pid) !== -1) {
+          p.classList.add(`iso-pipe-alert`);
+        }
+      });
+
+      // Update station badges dynamically between anomaly vs reconciled
+      const badgeMap = {
+        'badge-st1': isReconciledMode ? [`iso-badge-bg-ok`, `iso-badge-text-ok`, `ERP TERKUNCI`] : [`iso-badge-bg-warn`, `iso-badge-text-warn`, `KONTROL LEMAH`],
+        'badge-st2': isReconciledMode ? [`iso-badge-bg-ok`, `iso-badge-text-ok`, `BOL VALIDATED`] : [`iso-badge-bg-err`, `iso-badge-text-err`, `NO BOL / CUTOFF`],
+        'badge-st3': isReconciledMode ? [`iso-badge-bg-ok`, `iso-badge-text-ok`, `AJE 1,2,3 OK`] : [`iso-badge-bg-err`, `iso-badge-text-err`, `OVERSTATE 910M`],
+        'badge-st4': isReconciledMode ? [`iso-badge-bg-ok`, `iso-badge-text-ok`, `AJE-4 CUTOFF OK`] : [`iso-badge-bg-warn`, `iso-badge-text-warn`, `GIRO DITAHAN`],
+        'badge-st5': isReconciledMode ? [`iso-badge-bg-ok`, `iso-badge-text-ok`, `CKP 221,1M OK`] : [`iso-badge-bg-err`, `iso-badge-text-err`, `PAILIT & CKP KURANG`]
+      };
+      Object.keys(badgeMap).forEach(function(bid) {
+        const g = document.getElementById(bid);
+        if (!g) return;
+        const rect = g.querySelector(`rect`);
+        const txt = g.querySelector(`text`);
+        const cfg = badgeMap[bid];
+        if (rect) rect.setAttribute(`class`, cfg[0]);
+        if (txt) {
+          txt.setAttribute(`class`, cfg[1]);
+          txt.textContent = cfg[2];
+        }
+      });
+    }
+
+    function renderTxInspector() {
+      const tx = TX_CASES.find(function(t) { return t.id === appState.selectedTxId; }) || TX_CASES[0];
+
+      // Update active button states
+      const buttons = document.querySelectorAll(`.tx-btn`);
+      buttons.forEach(function(b) {
+        b.classList.toggle(`is-active`, b.dataset.tx === tx.id);
+      });
+
+      const setTxt = function(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt(`tx-ref-label`, tx.ref);
+      setTxt(`tx-title`, tx.title);
+      setTxt(`tx-pre-val`, formatRp(tx.preVal));
+      setTxt(`tx-conf-val`, formatRp(tx.confVal));
+      setTxt(`tx-diff-val`, tx.diffVal === 0 ? `Rp 0 (Cocok)` : formatRp(tx.diffVal));
+      setTxt(`tx-assertion-val`, tx.assertion);
+      setTxt(`tx-finding-desc`, tx.finding);
+      setTxt(`tx-rec-desc`, tx.recommendation);
+
+      const diffEl = document.getElementById(`tx-diff-val`);
+      if (diffEl) {
+        diffEl.className = tx.diffVal === 0 ? `kv-val metric-delta-pos` : `kv-val metric-delta-neg`;
+      }
+
+      const chipEl = document.getElementById(`tx-severity-chip`);
+      if (chipEl) {
+        chipEl.textContent = tx.severityChip;
+        chipEl.className = `status-chip ${tx.severityClass}`;
+      }
+
+      const callout = document.getElementById(`tx-finding-callout`);
+      if (callout) {
+        callout.className = tx.diffVal === 0 ? `callout-block is-ok` : `callout-block is-fault`;
+      }
+
+      const stateLabel = document.getElementById(`tx-aje-state-label`);
+      const toggleBtn = document.getElementById(`tx-toggle-aje-btn`);
+      if (tx.ajeIds.length === 0) {
+        if (stateLabel) stateLabel.textContent = `PROSEDUR ALTERNATIF SA 505: TIDAK PERLU AJE`;
+        if (toggleBtn) {
+          toggleBtn.disabled = true;
+          toggleBtn.textContent = `Saldo Terverifikasi Sah`;
+        }
+      } else {
+        const allOn = tx.ajeIds.every(function(id) { return Boolean(appState.activeAJEs[id]); });
+        if (stateLabel) stateLabel.textContent = `JURNAL TERKAIT (${tx.ajeIds.join(`, `)}): ${allOn ? `AKTIF` : `BELUM DIAKTIFKAN`}`;
+        if (toggleBtn) {
+          toggleBtn.disabled = false;
+          toggleBtn.textContent = allOn ? `Batalkan ${tx.ajeIds.join(` & `)}` : `Terapkan ${tx.ajeIds.join(` & `)}`;
+        }
+      }
+    }
+
+    function renderMaterialityDial(m) {
+      const setTxt = function(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt(`mat-pm-val`, formatRp(m.pm));
+      setTxt(`mat-te-val`, formatRp(m.te));
+      setTxt(`mat-sum-val`, formatRp(m.sum));
+      setTxt(`dial-tick-te`, `TE ${(m.te / 1000000).toFixed(1).replace(`.`, `,`)}M`);
+      setTxt(`dial-tick-pm`, `PM ${(m.pm / 1000000).toFixed(1).replace(`.`, `,`)}M`);
+      setTxt(`dial-unadjusted-val`, formatRp(m.totalUnadjustedCombined));
+
+      // Map totalUnadjustedCombined to needle angle (-90 deg = 0, +90 deg = max 1,302.6M)
+      // Use piecewise scale so SUM/TE/PM zones are visually legible:
+      // 0 -> -90, TE -> -30, PM -> +30, 1302.6M -> +90
+      const val = m.totalUnadjustedCombined;
+      let angle = -90;
+      if (val <= m.te) {
+        angle = -90 + (val / Math.max(m.te, 1)) * 60;
+      } else if (val <= m.pm) {
+        angle = -30 + ((val - m.te) / Math.max(m.pm - m.te, 1)) * 60;
+      } else {
+        const capped = Math.min(val, 1302600000);
+        angle = 30 + ((capped - m.pm) / Math.max(1302600000 - m.pm, 1)) * 60;
+      }
+
+      const needle = document.getElementById(`dial-needle`);
+      if (needle) {
+        needle.setAttribute(`transform`, `rotate(${angle.toFixed(1)} 160 160)`);
+      }
+
+      const zoneBadge = document.getElementById(`dial-zone-badge`);
+      if (zoneBadge) {
+        if (val <= m.sum) {
+          zoneBadge.innerHTML = `<span class="status-chip chip-sage">ZONA AMAN (&le; SUM ${formatRp(m.sum)})</span>`;
+        } else if (val <= m.te) {
+          zoneBadge.innerHTML = `<span class="status-chip chip-cyan">DI BAWAH TOLERABLE ERROR (&le; ${formatRp(m.te)})</span>`;
+        } else if (val <= m.pm) {
+          zoneBadge.innerHTML = `<span class="status-chip chip-amber">MELAMPAUI TE &mdash; WAJIB KOREKSI AJE</span>`;
+        } else {
+          zoneBadge.innerHTML = `<span class="status-chip chip-error">MELAMPAUI PLANNING MATERIALITY (${formatRp(m.pm)})</span>`;
+        }
+      }
+    }
+
+    function renderAJETable() {
+      const tbody = document.getElementById(`aje-table-body`);
+      if (!tbody) return;
+
+      let totalDr = 0;
+      let totalCr = 0;
+      let rowsHtml = ``;
+
+      AJE_LIST.forEach(function(aje) {
+        const checked = Boolean(appState.activeAJEs[aje.id]);
+        if (checked) {
+          totalDr += aje.amount;
+          totalCr += aje.amount;
+        }
+        rowsHtml += `
+          <tr class="${checked ? `is-selected-row` : ``}">
+            <td>
+              <label class="aje-check-wrap" aria-label="Aktifkan ${aje.id}">
+                <input type="checkbox" class="aje-check" ${checked ? `checked` : ``} onchange="toggleAJE('${aje.id}', this.checked)">
+              </label>
+            </td>
+            <td class="mono">
+              <div style="font-weight: 600; color: var(--primary);">${aje.id}</div>
+              <div style="font-size: 0.75rem; color: var(--on-surface-variant);">${aje.ref}</div>
+            </td>
+            <td>
+              <div style="font-weight: 600;">Dr. ${aje.drAccount}</div>
+              <div style="color: var(--on-surface-variant); padding-left: var(--space-md);">Cr. ${aje.crAccount}</div>
+              <div style="font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 2px;">${aje.desc}</div>
+            </td>
+            <td class="num">${formatPlainNum(aje.amount)}</td>
+            <td class="num">${formatPlainNum(aje.amount)}</td>
+            <td><span class="status-chip ${checked ? `chip-sage` : `chip-amber`}">${aje.standard}</span></td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = rowsHtml;
+
+      const drEl = document.getElementById(`aje-total-dr`);
+      const crEl = document.getElementById(`aje-total-cr`);
+      const chipEl = document.getElementById(`aje-balance-chip`);
+      if (drEl) drEl.textContent = formatPlainNum(totalDr);
+      if (crEl) crEl.textContent = formatPlainNum(totalCr);
+      if (chipEl) {
+        chipEl.textContent = `SEIMBANG · ${formatRp(totalDr)}`;
+      }
+    }
+
+    function renderFinancialStatements(m) {
+      const tbody = document.getElementById(`fs-table-body`);
+      if (!tbody) return;
+
+      const rows = [
+        { type: `bs`, code: `101`, name: `Kas dan Setara Kas`, pre: 1450000000, sim: m.kas, aud: 1600000000 },
+        { type: `bs`, code: `102`, name: `Piutang Usaha Bruto`, pre: 4850000000, sim: m.arGross, aud: 3630000000 },
+        { type: `bs`, code: `103`, name: `Cadangan Kerugian Piutang`, pre: -138500000, sim: m.ckp, aud: -221100000 },
+        { type: `bs`, code: `104`, name: `Persediaan Barang Dagang`, pre: 3200000000, sim: m.inv, aud: 3417000000 },
+        { type: `bs`, code: `105`, name: `Aset Lancar Lainnya`, pre: 850000000, sim: m.otherCurr, aud: 850000000 },
+        { type: `bs`, code: `SUB`, name: `Total Aset Lancar`, pre: 10211500000, sim: m.totalCurrAssets, aud: 9275900000, subtotal: true },
+        { type: `is`, code: `401`, name: `Penjualan Usaha Bruto`, pre: 12500000000, sim: m.salesGross, aud: 11740000000 },
+        { type: `is`, code: `402`, name: `Retur & Pengurangan Penjualan`, pre: 0, sim: m.salesReturn, aud: 150000000 },
+        { type: `is`, code: `501`, name: `Harga Pokok Penjualan (HPP)`, pre: 8750000000, sim: m.hpp, aud: 8533000000 },
+        { type: `is`, code: `503`, name: `Beban Kerugian Piutang (Bad Debt)`, pre: 45000000, sim: m.badDebtExp, aud: 287600000 },
+        { type: `is`, code: `NET`, name: `Laba Bersih Tahun Berjalan`, pre: 1420000000, sim: m.netIncome, aud: 484400000, subtotal: true }
+      ];
+
+      const filtered = rows.filter(function(r) {
+        return appState.fsFilter === `all` || r.type === appState.fsFilter;
+      });
+
+      const buttons = document.querySelectorAll(`[data-fsfilter]`);
+      buttons.forEach(function(b) {
+        b.classList.toggle(`is-active`, b.dataset.fsfilter === appState.fsFilter);
+      });
+
+      let html = ``;
+      filtered.forEach(function(r) {
+        const adj = r.sim - r.pre;
+        const pctDiff = r.pre !== 0 ? Math.min(100, Math.abs(adj / r.pre) * 100) : (adj !== 0 ? 100 : 0);
+        const barClass = adj === 0 ? `bar-fill-primary` : (adj > 0 ? `bar-fill-sage` : `bar-fill-err`);
+        const adjColor = adj === 0 ? `var(--on-surface-variant)` : (adj > 0 ? `var(--tertiary)` : `var(--error)`);
+
+        html += `
+          <tr class="${r.subtotal ? `row-subtotal` : ``}">
+            <td class="mono">${r.code}</td>
+            <td>${r.name}</td>
+            <td class="num">${r.pre < 0 ? `(${formatPlainNum(r.pre)})` : formatPlainNum(r.pre)}</td>
+            <td class="num" style="color: ${adjColor};">${adj === 0 ? `-` : (adj < 0 ? `(${formatPlainNum(adj)})` : `+${formatPlainNum(adj)}`)}</td>
+            <td class="num" style="font-weight: 600;">${r.sim < 0 ? `(${formatPlainNum(r.sim)})` : formatPlainNum(r.sim)}</td>
+            <td class="num" style="color: var(--primary);">${r.aud < 0 ? `(${formatPlainNum(r.aud)})` : formatPlainNum(r.aud)}</td>
+            <td>
+              <div class="bar-track" aria-hidden="true">
+                <div class="${barClass}" style="width: ${pctDiff.toFixed(1)}%;"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function renderAgingTable() {
+      const tbody = document.getElementById(`aging-table-body`);
+      if (!tbody) return;
+
+      let html = ``;
+      AGING_MATRIX.forEach(function(row) {
+        html += `
+          <tr>
+            <td>${row.bucket}</td>
+            <td class="num">${formatPlainNum(row.pre)}</td>
+            <td class="num" style="color: ${row.adj < 0 ? `var(--error)` : `var(--on-surface-variant)`};">${row.adj === 0 ? `-` : `(${formatPlainNum(row.adj)})`}</td>
+            <td class="num">${row.audited === 0 ? `- (Write-off)` : formatPlainNum(row.audited)}</td>
+            <td class="num">${row.pctClient}</td>
+            <td class="num" style="color: var(--primary);">${row.pctAudit}</td>
+            <td class="num">${formatPlainNum(row.ckpClient)}</td>
+            <td class="num" style="font-weight: 600;">${formatPlainNum(row.ckpAudit)}</td>
+          </tr>
+        `;
+      });
+      html += `
+        <tr class="row-subtotal">
+          <td>TOTAL SALDO &amp; CADANGAN MATRIKS</td>
+          <td class="num">4.850.000.000</td>
+          <td class="num" style="color: var(--error);">(1.220.000.000)</td>
+          <td class="num">3.630.000.000</td>
+          <td class="num">-</td>
+          <td class="num">-</td>
+          <td class="num">108.900.000</td>
+          <td class="num" style="color: var(--tertiary);">207.500.000</td>
+        </tr>
+      `;
+      tbody.innerHTML = html;
+    }
+
+    function renderSubledger() {
+      const tbody = document.getElementById(`subledger-table-body`);
+      if (!tbody) return;
+
+      const searchEl = document.getElementById(`subledger-search`);
+      const filterEl = document.getElementById(`subledger-filter`);
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const f = filterEl ? filterEl.value : `all`;
+
+      appState.subledgerSearch = q;
+      appState.subledgerFilter = f;
+
+      const filtered = SUBLEDGER_14.filter(function(item) {
+        const matchesFilter = f === `all` || item.cat === f;
+        const matchesQuery = !q || item.name.toLowerCase().indexOf(q) !== -1 || item.code.toLowerCase().indexOf(q) !== -1 || item.note.toLowerCase().indexOf(q) !== -1;
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--on-surface-variant); padding: var(--space-lg);">Tidak ada debitur yang cocok dengan pencarian Anda.</td></tr>`;
+        return;
+      }
+
+      let html = ``;
+      filtered.forEach(function(item) {
+        const clickable = Boolean(item.txId);
+        html += `
+          <tr class="${clickable ? `is-interactive` : ``}" ${clickable ? `onclick="selectTxFromTable('${item.txId}')"` : ``}>
+            <td class="mono" style="color: var(--primary);">${item.code}</td>
+            <td style="font-weight: 600;">${item.name}</td>
+            <td class="num">${formatPlainNum(item.pre)}</td>
+            <td class="num" style="color: ${item.adj < 0 ? `var(--error)` : `var(--on-surface-variant)`};">${item.adj === 0 ? `-` : `(${formatPlainNum(item.adj)})`}</td>
+            <td class="num" style="font-weight: 600;">${formatPlainNum(item.audited)}</td>
+            <td style="font-size: 0.8125rem; color: var(--on-surface-variant);">${item.note}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderAssertions() {
+      const grid = document.getElementById(`assertions-grid`);
+      if (!grid) return;
+
+      let html = ``;
+      AUDIT_ASSERTIONS.forEach(function(a) {
+        const isOk = a.status === `cocok`;
+        html += `
+          <div class="well" style="display: flex; flex-direction: column; gap: var(--space-xs);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="data-label">${a.code} &middot; ${a.name}</span>
+              <span class="status-chip ${isOk ? `chip-sage` : `chip-error`}">${isOk ? `TERPENUHI` : `TEMUAN AUDIT`}</span>
+            </div>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 2px;">${a.text}</p>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectTx(txId) {
+      appState.selectedTxId = txId;
+      renderRig(computeMetrics());
+      renderTxInspector();
+      persistState();
+    }
+
+    function selectTxFromTable(txId) {
+      if (!txId) return;
+      selectTx(txId);
+      const rigTitle = document.getElementById(`sec1-title`);
+      if (rigTitle) rigTitle.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function inspectStation(stationNum) {
+      const match = TX_CASES.find(function(t) { return t.station === stationNum; });
+      if (match) {
+        selectTx(match.id);
+      }
+    }
+
+    function setRigMode(mode) {
+      appState.rigMode = mode;
+      renderRig(computeMetrics());
+      persistState();
+    }
+
+    function toggleAJE(ajeId, isChecked) {
+      appState.activeAJEs[ajeId] = Boolean(isChecked);
+      renderAll();
+      persistState();
+    }
+
+    function toggleSelectedTxAJE() {
+      const tx = TX_CASES.find(function(t) { return t.id === appState.selectedTxId; });
+      if (!tx || tx.ajeIds.length === 0) return;
+      const allOn = tx.ajeIds.every(function(id) { return Boolean(appState.activeAJEs[id]); });
+      tx.ajeIds.forEach(function(id) {
+        appState.activeAJEs[id] = !allOn;
+      });
+      renderAll();
+      persistState();
+    }
+
+    function applyAllAJEs() {
+      appState.activeScenario = `audited`;
+      Object.keys(appState.activeAJEs).forEach(function(k) {
+        appState.activeAJEs[k] = true;
+      });
+      appState.rigMode = `reconciled`;
+      renderAll();
+      persistState();
+    }
+
+    function resetToPreAudit() {
+      appState.activeScenario = `pre`;
+      Object.keys(appState.activeAJEs).forEach(function(k) {
+        appState.activeAJEs[k] = false;
+      });
+      appState.rigMode = `anomaly`;
+      renderAll();
+      persistState();
+    }
+
+    // Dedicated dual-input sync handlers for SA 320 Materiality
+    function syncPmFromSlider(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.pmPct = Math.min(3.0, Math.max(0.5, num));
+      const numEl = document.getElementById(`num-pm-pct`);
+      if (numEl) numEl.value = appState.pmPct;
+      const m = computeMetrics();
+      renderMaterialityDial(m);
+      renderOpinionBanner(m);
+      persistState();
+    }
+
+    function syncPmFromNumber(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      const clamped = Math.min(3.0, Math.max(0.5, num));
+      appState.pmPct = clamped;
+      const sliderEl = document.getElementById(`slider-pm-pct`);
+      if (sliderEl) sliderEl.value = clamped;
+      const m = computeMetrics();
+      renderMaterialityDial(m);
+      renderOpinionBanner(m);
+      persistState();
+    }
+
+    function syncTeFromSlider(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.tePct = Math.min(75, Math.max(50, num));
+      const numEl = document.getElementById(`num-te-pct`);
+      if (numEl) numEl.value = appState.tePct;
+      const m = computeMetrics();
+      renderMaterialityDial(m);
+      renderOpinionBanner(m);
+      persistState();
+    }
+
+    function syncTeFromNumber(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      const clamped = Math.min(75, Math.max(50, num));
+      appState.tePct = clamped;
+      const sliderEl = document.getElementById(`slider-te-pct`);
+      if (sliderEl) sliderEl.value = clamped;
+      const m = computeMetrics();
+      renderMaterialityDial(m);
+      renderOpinionBanner(m);
+      persistState();
+    }
+
+    function switchDataTab(tabName) {
+      appState.dataTab = tabName;
+      const tabs = [`fs`, `aging`, `subledger`, `assertions`];
+      tabs.forEach(function(t) {
+        const panel = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) panel.style.display = t === tabName ? `block` : `none`;
+        if (btn) btn.classList.toggle(`is-active`, t === tabName);
+      });
+      persistState();
+    }
+
+    function setFsFilter(filterName) {
+      appState.fsFilter = filterName;
+      renderFinancialStatements(computeMetrics());
+      persistState();
+    }
+
+    function exportKkpCsv() {
+      const m = computeMetrics();
+      const lines = [
+        `KKP B.160-MASTER - PT Cahaya Makmur Distribusi (31 Des 2025)`,
+        `No AJE,Ref KKP,Akun Debet,Akun Kredit,Nominal (Rp),Status Aktif`,
+      ];
+      AJE_LIST.forEach(function(a) {
+        const active = appState.activeAJEs[a.id] ? `AKTIF` : `NONAKTIF`;
+        lines.push(`${a.id},${a.ref},"${a.drAccount}","${a.crAccount}",${a.amount},${active}`);
+      });
+      lines.push(``);
+      lines.push(`Ringkasan Telemetri,Pre-Audit (Rp),Simulasi Saat Ini (Rp),Audited Final (Rp)`);
+      lines.push(`Piutang Usaha Bruto (102),4850000000,${m.arGross},3630000000`);
+      lines.push(`Cadangan Kerugian Piutang (103),-138500000,${m.ckp},-221100000`);
+      lines.push(`Penjualan Bersih (401-402),12500000000,${m.salesNet},11590000000`);
+      lines.push(`Laba Bersih Tahun Berjalan,1420000000,${m.netIncome},484400000`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join(`\n`),
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `KKP_B160_PT_CMD_Rekonsiliasi.csv`
+        });
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedTxId) appState.selectedTxId = saved.selectedTxId;
+            if (saved.rigMode) appState.rigMode = saved.rigMode;
+            if (typeof saved.pmPct === `number`) appState.pmPct = saved.pmPct;
+            if (typeof saved.tePct === `number`) appState.tePct = saved.tePct;
+            if (saved.activeAJEs && typeof saved.activeAJEs === `object`) {
+              Object.keys(appState.activeAJEs).forEach(function(k) {
+                if (typeof saved.activeAJEs[k] === `boolean`) {
+                  appState.activeAJEs[k] = saved.activeAJEs[k];
+                }
+              });
+            }
+            if (saved.dataTab) appState.dataTab = saved.dataTab;
+            if (saved.fsFilter) appState.fsFilter = saved.fsFilter;
+          }
+        }
+      } catch (e) {
+        // Proceed with default state if shim unavailable
+      }
+
+      // Sync UI inputs from restored state
+      const sPm = document.getElementById(`slider-pm-pct`);
+      const nPm = document.getElementById(`num-pm-pct`);
+      const sTe = document.getElementById(`slider-te-pct`);
+      const nTe = document.getElementById(`num-te-pct`);
+      if (sPm) sPm.value = appState.pmPct;
+      if (nPm) nPm.value = appState.pmPct;
+      if (sTe) sTe.value = appState.tePct;
+      if (nTe) nTe.value = appState.tePct;
+
+      switchDataTab(appState.dataTab);
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
